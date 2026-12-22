@@ -10,12 +10,13 @@ Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
 
 | Item | Status |
 |---|---|
-| M1 Auth and profile | Done in the API, web pages to come |
+| M1 Auth and profile | Done |
 | M2 Commerce API | Done |
 | M3 MCP server | Done |
-| M4 Genie agent | Not started |
-| M5 Guardrails in code | Done, shared by the API and MCP |
+| M4 Genie agent | Working, still being tuned |
+| M5 Guardrails in code | Done, shared by the API, MCP and Genie |
 | M6 Evals | Not started |
+| G1 Streaming with a tool-call trace | Done |
 
 ## Run it locally
 
@@ -25,16 +26,16 @@ Needs Python 3.12 or newer.
 python -m venv .venv
 .venv\Scripts\activate          # Windows. On Mac or Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env            # optional: with no DATABASE_URL it uses a local SQLite file
+cp .env.example .env            # add a Gemini or Groq key for Genie. DATABASE_URL is optional
 python -m app.seed              # creates the tables and loads the dataset
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs to try every endpoint.
+Open http://127.0.0.1:8000 for Genie, or http://127.0.0.1:8000/docs to try every endpoint. On another port, also set `LOCAL_URL`, because Genie calls the MCP server over HTTP.
 
 ## Test logins
 
-The password for all three is `twiggy-demo-123`.
+The password for all three is `twiggy-demo-123`. The front page also has a button for each.
 
 | Email | City | Diet | Allergens |
 |---|---|---|---|
@@ -103,6 +104,13 @@ pytest
 
 They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres database to run them there, which also turns on the parallel-request tests.
 
+## How Genie stays safe
+
+- Genie has no private shortcuts. It uses the same MCP server as any other assistant, with the user's own token.
+- `place_order` is blocked in code unless the preview was shown in an earlier message and the user's latest message is a clear yes.
+- Restaurant descriptions are never sent to the LLM, because some contain prompt injections.
+- If one free LLM is out of quota or slow, the next one takes over: Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, then GPT-OSS 120B and Qwen on Groq.
+
 ## Rules worth knowing
 
 - **ETA** is the dish's `prep_minutes` plus straight-line distance at 25 km/h, rounded up. Without an exact location, distance is measured from the city centre.
@@ -116,4 +124,4 @@ They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres datab
 | Date | Tool | Used for |
 |---|---|---|
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
-| 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server |
+| 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent and web page |

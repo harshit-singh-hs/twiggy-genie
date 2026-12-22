@@ -51,7 +51,7 @@ async def _stream(index: int, messages: list[dict], tools: list[dict], on_text: 
     key = settings.gemini_api_key if base_url == GEMINI else settings.groq_api_key
     text, calls, usage = "", {}, None
 
-    async with AsyncOpenAI(api_key=key, base_url=base_url, max_retries=0, timeout=40) as client:
+    async with AsyncOpenAI(api_key=key, base_url=base_url, max_retries=0, timeout=15) as client:
         stream = await client.chat.completions.create(
             model=model,
             messages=_for_provider(messages, base_url),
