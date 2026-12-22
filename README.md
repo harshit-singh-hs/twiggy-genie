@@ -1,0 +1,75 @@
+# Twiggy Genie
+
+Order food from any AI assistant over MCP, or from Twiggy's own web agent, Genie.
+
+Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
+
+## Feature status
+
+| Item | Status |
+|---|---|
+| M1 Auth and profile | Done in the API, web pages to come |
+| M2 Commerce API | Done |
+| M3 MCP server | Not started |
+| M4 Genie agent | Not started |
+| M5 Guardrails in code | Done in the API |
+| M6 Evals | Not started |
+
+## Run it locally
+
+Needs Python 3.12 or newer.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows. On Mac or Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env            # optional: with no DATABASE_URL it uses a local SQLite file
+python -m app.seed              # creates the tables and loads the dataset
+uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000/docs to try every endpoint.
+
+## Test logins
+
+The password for all three is `twiggy-demo-123`.
+
+| Email | City | Diet | Allergens |
+|---|---|---|---|
+| asha@twiggy.test | Bengaluru | veg | peanut |
+| jinal@twiggy.test | Mumbai | jain | none |
+| ravi@twiggy.test | Chennai | nonveg | shellfish |
+
+## Get a test token
+
+Each call creates a fresh user with the given profile:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+Send the token as `Authorization: Bearer <token>`.
+
+## Tests
+
+```bash
+pytest
+```
+
+They run on in-memory SQLite. Set `TEST_DATABASE_URL` to run them on Postgres.
+
+## Rules worth knowing
+
+- **ETA** is the dish's `prep_minutes` plus straight-line distance at 25 km/h, rounded up. Without an exact location, distance is measured from the city centre.
+- **Closed** means `is_open: false` in the dataset. `open_hours` is shown to the user but does not block orders.
+- **Totals** are dish prices only. There are no delivery fees or taxes.
+- **Order status** moves from PLACED to DELIVERED in 3 minutes, so it can be watched live. Orders can be cancelled until PREPARING.
+- **Allergens** we have no data for, such as mustard, are refused at sign-up instead of being ignored.
+
+## AI usage log
+
+| Date | Tool | Used for |
+|---|---|---|
+| 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
