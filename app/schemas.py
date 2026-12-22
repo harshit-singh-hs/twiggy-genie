@@ -69,17 +69,33 @@ class ProfileOut(BaseModel):
 # ---- catalogue ----
 
 
+# Named types, so the REST API and the MCP tool share the same limits and descriptions.
+Query = Annotated[
+    str | None, Field(max_length=100, description="Words in the restaurant, cuisine or dish name, like 'paneer'")
+]
+Cuisine = Annotated[str | None, Field(max_length=50, description="For example Biryani, Chinese, Desserts")]
+VegOnly = Annotated[bool, Field(description="Only vegetarian dishes. The user's own diet always applies")]
+MaxPrice = Annotated[int | None, Field(ge=0, description="Highest price of one dish, in rupees")]
+MinRating = Annotated[float | None, Field(ge=0, le=5, description="Lowest restaurant rating")]
+MaxEta = Annotated[int | None, Field(ge=1, description="Latest arrival in minutes: cooking plus travel")]
+MinSpice = Annotated[int | None, Field(ge=0, le=5, description="0 is mild. Use 3 for 'spicy'")]
+MaxSpice = Annotated[int | None, Field(ge=0, le=5, description="Use 1 or 2 for 'mild' or 'less spicy'")]
+IncludeClosed = Annotated[bool, Field(description="Also show closed restaurants, which cannot take orders")]
+Limit = Annotated[int, Field(ge=1, le=20, description="How many restaurants to return")]
+DishId = Annotated[str, Field(max_length=20, description="Dish id, like D0001")]
+
+
 class SearchFilters(BaseModel):
-    query: str | None = Field(None, max_length=100, description="Words in the restaurant, cuisine or dish name")
-    cuisine: str | None = Field(None, max_length=50, description="For example Biryani, Chinese, Desserts")
-    veg_only: bool = False
-    max_price: int | None = Field(None, ge=0, description="Highest price of one dish, in rupees")
-    min_rating: float | None = Field(None, ge=0, le=5, description="Lowest restaurant rating")
-    max_eta_minutes: int | None = Field(None, ge=1, description="Latest arrival: cooking plus travel")
-    min_spice: int | None = Field(None, ge=0, le=5, description="0 is mild, 3 or more is spicy")
-    max_spice: int | None = Field(None, ge=0, le=5)
-    include_closed: bool = False
-    limit: int = Field(8, ge=1, le=20, description="How many restaurants to return")
+    query: Query = None
+    cuisine: Cuisine = None
+    veg_only: VegOnly = False
+    max_price: MaxPrice = None
+    min_rating: MinRating = None
+    max_eta_minutes: MaxEta = None
+    min_spice: MinSpice = None
+    max_spice: MaxSpice = None
+    include_closed: IncludeClosed = False
+    limit: Limit = 8
 
 
 class DishOut(BaseModel):
@@ -129,14 +145,21 @@ class MenuOut(BaseModel):
 # ---- cart and orders ----
 
 
+AddQuantity = Annotated[int, Field(ge=1, le=50, description="How many to add to what is already there")]
+NewQuantity = Annotated[int, Field(ge=0, le=50, description="The new quantity. 0 removes the dish")]
+ReplaceCart = Annotated[
+    bool, Field(description="Empty the cart first if it has another restaurant's food. Ask the user before using this")
+]
+
+
 class AddItemIn(BaseModel):
-    dish_id: str
-    quantity: int = Field(1, ge=1, le=50)
-    replace_cart: bool = Field(False, description="Empty the cart first if it holds another restaurant's food")
+    dish_id: DishId
+    quantity: AddQuantity = 1
+    replace_cart: ReplaceCart = False
 
 
 class SetQuantityIn(BaseModel):
-    quantity: int = Field(ge=0, le=50, description="New quantity. 0 removes the dish")
+    quantity: NewQuantity
 
 
 class CartLine(BaseModel):

@@ -1,11 +1,16 @@
 import os
+import socket
+import threading
+import time
 
 import pytest
+import uvicorn
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app import mcp_server
 from app.db import get_db, make_engine
 from app.main import app
 from app.models import Base
@@ -25,6 +30,7 @@ def session_factory():
     factory = sessionmaker(engine, expire_on_commit=False)
     with factory() as db:
         seed(db)
+    mcp_server.SessionLocal = factory  # the MCP tools must use the test database too
     return factory
 
 
@@ -44,11 +50,28 @@ def client(session_factory):
     return TestClient(app)
 
 
+@pytest.fixture(scope="session")
+def mcp_url(client):
+    """The whole app on a real port, so MCP tests use real HTTP."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run)
+    thread.start()
+    while not server.started and thread.is_alive():
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{port}/mcp"
+    server.should_exit = True
+    thread.join()
+
+
 class Api:
     """A logged-in user for tests."""
 
     def __init__(self, client: TestClient, token: str):
         self.client = client
+        self.token = token
         self.headers = {"Authorization": f"Bearer {token}"}
 
     def call(self, method: str, path: str, expect: int = 200, **kwargs):

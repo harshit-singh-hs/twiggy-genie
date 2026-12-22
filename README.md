@@ -12,9 +12,9 @@ Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
 |---|---|
 | M1 Auth and profile | Done in the API, web pages to come |
 | M2 Commerce API | Done |
-| M3 MCP server | Not started |
+| M3 MCP server | Done |
 | M4 Genie agent | Not started |
-| M5 Guardrails in code | Done in the API |
+| M5 Guardrails in code | Done, shared by the API and MCP |
 | M6 Evals | Not started |
 
 ## Run it locally
@@ -52,7 +52,43 @@ curl -X POST https://twiggy-genie-eight-rose.vercel.app/api/eval/token \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 ```
 
-Send the token as `Authorization: Bearer <token>`.
+Send the token as `Authorization: Bearer <token>`. It works on both the API and the MCP server.
+
+## Connect an AI assistant
+
+The MCP server is at `https://twiggy-genie-eight-rose.vercel.app/mcp` (Streamable HTTP). Get a token as above, or from `POST /api/auth/login`.
+
+**Cursor**, in `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "url": "https://twiggy-genie-eight-rose.vercel.app/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+**MCP Inspector**, from a terminal:
+
+```bash
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-eight-rose.vercel.app/mcp \
+  --transport http --header "Authorization: Bearer <token>" --method tools/list
+```
+
+| Tool | What it does |
+|---|---|
+| `search_restaurants` | Finds open restaurants and safe dishes, with filters |
+| `get_menu` | Full menu, marking dishes the user cannot have |
+| `add_to_cart` | Adds a dish, or refuses it with a reason |
+| `update_cart_item` | Changes a quantity, or removes a dish (our one extra tool) |
+| `view_cart` | Items, total and ETA |
+| `preview_order` | Checks the cart and returns a confirmation id |
+| `place_order` | Needs that id. Above ₹2,000 it asks for a second confirmation |
+| `track_order` | Status and timeline |
+| `cancel_order` | Works until the restaurant starts preparing |
 
 ## Deploy
 
@@ -80,4 +116,4 @@ They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres datab
 | Date | Tool | Used for |
 |---|---|---|
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
-| 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests |
+| 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server |
