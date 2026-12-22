@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genie by Twiggy</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main id="welcome" class="welcome" hidden>
+    <section class="pitch">
+      <p class="brand">Twiggy</p>
+      <h1>Tell Genie what you feel like eating.</h1>
+      <p>It finds dishes that fit your diet, allergies and budget, and never orders until you say yes.</p>
+      <p class="small">Try it with a demo account:</p>
+      <div class="demos">
+        <button data-demo="asha@twiggy.test">Asha <span>veg, no peanuts, Bengaluru</span></button>
+        <button data-demo="jinal@twiggy.test">Jinal <span>Jain, Mumbai</span></button>
+        <button data-demo="ravi@twiggy.test">Ravi <span>non-veg, no shellfish, Chennai</span></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button id="show-login" class="active">Log in</button>
+        <button id="show-signup">Sign up</button>
+      </div>
+      <form id="account-form">
+        <label data-for="signup profile">Name <input name="name" autocomplete="name" maxlength="80"></label>
+        <label data-for="login signup">Email <input name="email" type="email" autocomplete="email"></label>
+        <label data-for="login signup">Password <input name="password" type="password" minlength="8" autocomplete="current-password"></label>
+        <label data-for="signup profile">City
+          <select name="city">
+            <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+            <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+          </select>
+        </label>
+        <label data-for="signup profile">Delivery address <input name="address" autocomplete="street-address" minlength="5" maxlength="300"></label>
+        <label data-for="signup profile">Diet
+          <select name="diet">
+            <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+            <option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option>
+          </select>
+        </label>
+        <fieldset data-for="signup profile">
+          <legend>Allergies</legend>
+          <label><input type="checkbox" name="allergens" value="dairy"> Dairy</label>
+          <label><input type="checkbox" name="allergens" value="egg"> Egg</label>
+          <label><input type="checkbox" name="allergens" value="gluten"> Gluten</label>
+          <label><input type="checkbox" name="allergens" value="peanut"> Peanut</label>
+          <label><input type="checkbox" name="allergens" value="shellfish"> Shellfish</label>
+          <label><input type="checkbox" name="allergens" value="soy"> Soy</label>
+          <label><input type="checkbox" name="allergens" value="tree_nut"> Tree nuts</label>
+        </fieldset>
+        <label data-for="signup profile">Usual budget per order (₹) <input name="budget" type="number" min="1" max="100000" value="500"></label>
+        <p id="form-error" class="error" role="alert"></p>
+        <button id="form-submit" class="primary">Log in</button>
+        <button id="form-cancel" type="button" data-for="profile">Back to chat</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header>
+      <p class="brand">Genie <span>by Twiggy</span></p>
+      <p id="who"></p>
+      <button id="edit-profile">Profile</button>
+      <button id="new-chat">New chat</button>
+      <button id="logout">Log out</button>
+    </header>
+
+    <section class="chat" aria-label="Chat">
+      <div id="messages" aria-live="polite"></div>
+      <form id="chat-form">
+        <input id="chat-input" maxlength="1000" autocomplete="off" aria-label="Message" placeholder="Something spicy under ₹300, in 30 minutes">
+        <button id="send" class="primary">Send</button>
+      </form>
+    </section>
+
+    <aside aria-label="Cart">
+      <h2>Your cart</h2>
+      <div id="cart"></div>
+    </aside>
+  </div>
+  <script src="/static/genie.js"></script>
+</body>
+</html>

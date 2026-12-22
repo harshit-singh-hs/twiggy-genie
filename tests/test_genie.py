@@ -148,3 +148,11 @@ def test_old_turns_lose_their_tool_messages():
     short = shorten(turn * (FULL_TURNS + 2))
     assert [m["role"] for m in short[:4]] == ["user", "assistant", "user", "assistant"]
     assert sum(m["role"] == "tool" for m in short) == FULL_TURNS
+
+
+def test_web_page_is_served_with_a_script_policy(client):
+    page = client.get("/")
+    assert page.status_code == 200 and "Genie" in page.text
+    assert page.headers["content-security-policy"] == "default-src 'self'"
+    assert client.get("/static/genie.js").status_code == 200
+    assert client.get("/nothing-here").status_code == 404
