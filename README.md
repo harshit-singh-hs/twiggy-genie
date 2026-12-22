@@ -58,7 +58,7 @@ Send the token as `Authorization: Bearer <token>`.
 pytest
 ```
 
-They run on in-memory SQLite. Set `TEST_DATABASE_URL` to run them on Postgres.
+They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres database to run them there, which also turns on the parallel-request tests.
 
 ## Rules worth knowing
 
