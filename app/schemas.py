@@ -216,3 +216,15 @@ class PlaceOut(BaseModel):
     message: str
     order: OrderOut | None = None
     confirmation_id: str | None = Field(None, description="Only set when a second confirmation is required")
+
+
+# ---- Genie ----
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+
+
+class ChatLine(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str

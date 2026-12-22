@@ -3,12 +3,13 @@ from fastapi.responses import JSONResponse
 
 from app.errors import DomainError
 from app.mcp_server import mcp, mcp_app
-from app.routes import accounts, shop
+from app.routes import accounts, genie, shop
 
 # A mounted app's own startup code does not run, so the main app starts the MCP server.
 app = FastAPI(title="Twiggy Commerce API", lifespan=lambda _: mcp.session_manager.run())
 app.include_router(accounts.router)
 app.include_router(shop.router)
+app.include_router(genie.router)
 
 
 @app.exception_handler(DomainError)

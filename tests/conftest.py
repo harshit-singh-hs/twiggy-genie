@@ -7,11 +7,10 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import mcp_server
-from app.db import get_db, make_engine
+from app.config import settings
+from app.db import SessionLocal, make_engine
 from app.main import app
 from app.models import Base
 from app.seed import seed
@@ -27,11 +26,10 @@ def session_factory():
         # SQLite ignores foreign keys unless asked; Postgres always checks them.
         event.listen(engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
     Base.metadata.create_all(engine)
-    factory = sessionmaker(engine, expire_on_commit=False)
-    with factory() as db:
+    SessionLocal.configure(bind=engine)  # from here on, the whole app uses the test database
+    with SessionLocal() as db:
         seed(db)
-    mcp_server.SessionLocal = factory  # the MCP tools must use the test database too
-    return factory
+    return SessionLocal
 
 
 @pytest.fixture
@@ -42,11 +40,6 @@ def db(session_factory):
 
 @pytest.fixture(scope="session")
 def client(session_factory):
-    def test_db():
-        with session_factory() as session:
-            yield session
-
-    app.dependency_overrides[get_db] = test_db
     return TestClient(app)
 
 
@@ -61,7 +54,8 @@ def mcp_url(client):
     thread.start()
     while not server.started and thread.is_alive():
         time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}/mcp"
+    settings.local_url = f"http://127.0.0.1:{port}"
+    yield settings.mcp_url
     server.should_exit = True
     thread.join()
 

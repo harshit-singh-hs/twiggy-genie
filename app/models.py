@@ -27,7 +27,7 @@ class UTCDateTime(TypeDecorator):
 
 
 class Base(DeclarativeBase):
-    type_annotation_map = {datetime: UTCDateTime, list[str]: JSON}
+    type_annotation_map = {datetime: UTCDateTime, list[str]: JSON, list[dict]: JSON}
 
 
 class User(Base):
@@ -112,6 +112,15 @@ class Confirmation(Base):
     step: Mapped[int]  # 2 = the extra confirmation for expensive orders
     expires_at: Mapped[datetime]
     used_at: Mapped[datetime | None]
+
+
+class Chat(Base):
+    """A user's conversation with Genie, in the message format the LLM expects."""
+
+    __tablename__ = "chats"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    messages: Mapped[list[dict]]
 
 
 class Order(Base):
