@@ -2,6 +2,8 @@
 
 Order food from any AI assistant over MCP, or from Twiggy's own web agent, Genie.
 
+**Live:** https://twiggy-genie-eight-rose.vercel.app ([API docs](https://twiggy-genie-eight-rose.vercel.app/docs))
+
 Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
 
 ## Feature status
@@ -45,12 +47,17 @@ The password for all three is `twiggy-demo-123`.
 Each call creates a fresh user with the given profile:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
+curl -X POST https://twiggy-genie-eight-rose.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 ```
 
 Send the token as `Authorization: Bearer <token>`.
+
+## Deploy
+
+Hosted on Vercel, in the same region as the Neon database (Singapore). Every push to `main` deploys.
+Set `DATABASE_URL` in the Vercel project, and run `python -m app.seed` once from a laptop with the same URL.
 
 ## Tests
 
@@ -73,3 +80,4 @@ They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres datab
 | Date | Tool | Used for |
 |---|---|---|
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
+| 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests |
