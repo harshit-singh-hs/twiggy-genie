@@ -7,11 +7,16 @@ import pytest
 from openai import APIConnectionError
 
 from app.genie import llm
-from app.genie.agent import FULL_TURNS, said_yes, shorten
+from app.genie.agent import FULL_TURNS, reply_language, said_yes, shorten
 
 
 def tool(name: str, **args) -> dict:
     return {"id": f"call_{name}", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
+
+
+@pytest.fixture(autouse=True)
+def rested_models():
+    llm._resting_until.clear()
 
 
 @pytest.fixture
@@ -91,6 +96,52 @@ def test_expensive_order_needs_a_yes_in_two_messages(genie, make_user):
     assert len(user.call("GET", "/orders")) == 1
 
 
+def test_llm_cannot_swap_in_another_dish_by_itself(genie, make_user):
+    user = make_user(allergens=["egg"])
+    search, add = tool("search_restaurants", query="Egg Fried Rice"), tool("add_to_cart", dish_id="D0001")
+    events = genie(user, "egg fried rice please", [search], [add], "Not safe for you. A dosa for ₹343?")
+    assert results(events) == [("search_restaurants", True), ("add_to_cart", False)]
+    assert user.call("GET", "/cart")["items"] == []
+    assert results(genie(user, "ok, the dosa", [add], "Added.")) == [("add_to_cart", True)]
+
+
+def test_a_failed_search_for_the_llms_own_idea_blocks_nothing(genie, make_user):
+    search, add = tool("search_restaurants", query="soup"), tool("add_to_cart", dish_id="D0001")
+    assert results(genie(make_user(), "a light lunch", [search, add], "Added."))[-1] == ("add_to_cart", True)
+
+
+def all_models_fail(messages: list[dict]):
+    raise APIConnectionError(request=httpx2.Request("POST", "http://llm"))
+
+
+DOWN = [all_models_fail] * len(llm.MODELS)
+
+
+def test_user_is_told_what_happened_if_the_llms_fail_half_way(genie, make_user):
+    user = make_user()
+    assert "stopped half way" in genie(user, "a dosa", [tool("add_to_cart", dish_id="D0001")], *DOWN)[-2]["text"]
+    assert "Shall I place it?" in genie(user, "go on", [tool("preview_order")], *DOWN)[-2]["text"]
+    assert "Your order is placed" in genie(user, "yes", place_with_last_id, *DOWN)[-2]["text"]
+    assert len(user.call("GET", "/orders")) == 1
+    assert "Your order is placed" in user.call("GET", "/genie/history")[-1]["text"]
+
+
+def test_a_message_that_changed_nothing_can_be_sent_again(genie, make_user):
+    user = make_user()
+    events = genie(user, "a dosa", [tool("search_restaurants", query="dosa")], *DOWN)
+    assert events[-1]["type"] == "error" and "try again in a minute" in events[-1]["message"]
+    assert user.call("GET", "/genie/history") == []
+
+
+def test_tool_calls_are_translated_between_providers():
+    signed = tool("view_cart") | {"extra_content": {"google": {"thought_signature": "abc"}}}
+    chat = [{"role": "assistant", "content": "", "tool_calls": [signed]}]
+    unsigned_chat = [{"role": "assistant", "content": "", "tool_calls": [tool("view_cart")]}]
+    assert llm._for_provider(chat, llm.GROQ) == unsigned_chat
+    assert llm._for_provider(chat, llm.GEMINI) == chat
+    assert "extra_content" in llm._for_provider(unsigned_chat, llm.GEMINI)[0]["tool_calls"][0]
+
+
 def test_unsafe_dish_and_broken_arguments_become_messages(genie, make_user):
     broken = tool("view_cart")
     broken["function"]["arguments"] = "{oops"
@@ -118,7 +169,9 @@ def test_next_model_takes_over_and_all_failing_is_reported(make_user, mcp_url, m
     for working_from, last_event in [(2, "done"), (99, "error")]:
         response = user.client.post("/api/genie/chat", json={"message": "hi"}, headers=user.headers)
         assert json.loads(response.text.splitlines()[-1])["type"] == last_event
-    assert tried == [0, 1, 2, 0, 1, 2, 3]
+    # The second message skips models 0 and 1, which failed a moment ago.
+    assert tried == [0, 1, 2, 2, 3]
+    assert "try again in a minute" in response.text
 
 
 def test_chats_are_private_and_can_be_cleared(genie, make_user, client):
@@ -136,6 +189,14 @@ def test_chats_are_private_and_can_be_cleared(genie, make_user, client):
 ])  # fmt: skip
 def test_said_yes(text, expected):
     assert said_yes(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("egg fried rice please", "English"), ("dosa under ₹300", "English"), ("make it two", "English"),
+    ("kuch teekha chahiye", "Hinglish"), ("Ek dosa mangwa do", "Hinglish"), ("मुझे डोसा चाहिए", "the language"),
+])  # fmt: skip
+def test_reply_language(text, expected):
+    assert reply_language(text).startswith(expected)
 
 
 def test_old_turns_lose_their_tool_messages():

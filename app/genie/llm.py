@@ -1,10 +1,11 @@
 """Talks to the free LLMs. If one is out of quota or down, the next one takes over."""
 
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from openai import APIError, AsyncOpenAI
+from openai import APIError, AsyncOpenAI, BadRequestError
 
 from app.config import settings
 
@@ -21,6 +22,15 @@ MODELS = [
     (GROQ, "qwen/qwen3.8-27b"),
 ]
 
+# The free tiers sometimes hang, so give up after this many silent seconds.
+TIMEOUT = 8
+# A model that failed is skipped for this many seconds. Limits are per minute, so it soon recovers.
+REST = 30
+_resting_until: dict[int, float] = {}
+
+# Google's documented placeholder for a tool call that another model made.
+UNSIGNED = {"extra_content": {"google": {"thought_signature": "skip_thought_signature_validator"}}}
+
 
 class LLMUnavailable(Exception):
     pass
@@ -35,15 +45,17 @@ class Reply:
 
 
 def _for_provider(messages: list[dict], base_url: str) -> list[dict]:
-    """Gemini adds a private 'extra_content' field to tool calls. Groq rejects it, so remove it there."""
-    if base_url == GEMINI:
-        return messages
-    return [
-        m | {"tool_calls": [{k: v for k, v in c.items() if k != "extra_content"} for c in m["tool_calls"]]}
-        if m.get("tool_calls")
-        else m
-        for m in messages
-    ]
+    """Gemini signs its tool calls in an 'extra_content' field. Groq rejects that field, and Gemini
+    rejects calls without it, so translate when a chat moves from one to the other."""
+    ready = []
+    for m in messages:
+        calls = m.get("tool_calls")
+        if calls and base_url == GROQ:
+            m = m | {"tool_calls": [{k: v for k, v in c.items() if k != "extra_content"} for c in calls]}
+        elif calls and "extra_content" not in calls[0]:
+            m = m | {"tool_calls": [calls[0] | UNSIGNED, *calls[1:]]}
+        ready.append(m)
+    return ready
 
 
 async def _stream(index: int, messages: list[dict], tools: list[dict], on_text: Callable[[str], None]) -> Reply:
@@ -51,7 +63,7 @@ async def _stream(index: int, messages: list[dict], tools: list[dict], on_text: 
     key = settings.gemini_api_key if base_url == GEMINI else settings.groq_api_key
     text, calls, usage = "", {}, None
 
-    async with AsyncOpenAI(api_key=key, base_url=base_url, max_retries=0, timeout=15) as client:
+    async with AsyncOpenAI(api_key=key, base_url=base_url, max_retries=0, timeout=TIMEOUT) as client:
         stream = await client.chat.completions.create(
             model=model,
             messages=_for_provider(messages, base_url),
@@ -91,11 +103,15 @@ async def ask(messages: list[dict], tools: list[dict], on_text: Callable[[str], 
         shown = True
         on_text(piece)
 
-    for index in range(start, len(MODELS)):
+    choices = [*range(start, len(MODELS)), *range(start)]
+    awake = [i for i in choices if _resting_until.get(i, 0) <= time.monotonic()]
+    for index in awake or choices:
         try:
             return await _stream(index, messages, tools, show)
         except APIError as error:
             log.warning("%s failed: %s", MODELS[index][1], str(error)[:200])
+            if not isinstance(error, BadRequestError):  # a bad request is about this chat, not the model
+                _resting_until[index] = time.monotonic() + REST
             if shown:  # the user already saw half an answer, so do not start a second one
                 break
     raise LLMUnavailable
