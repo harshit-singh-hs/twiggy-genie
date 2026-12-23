@@ -13,9 +13,9 @@ Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
 | M1 Auth and profile | Done |
 | M2 Commerce API | Done |
 | M3 MCP server | Done |
-| M4 Genie agent | Working, still being tuned |
+| M4 Genie agent | Done |
 | M5 Guardrails in code | Done, shared by the API, MCP and Genie |
-| M6 Evals | Not started |
+| M6 Evals | Done, 39 of 40 tasks pass ([results](#evals)) |
 | G1 Streaming with a tool-call trace | Done |
 
 ## Run it locally
@@ -104,12 +104,50 @@ pytest
 
 They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres database to run them there, which also turns on the parallel-request tests.
 
+## Evals
+
+All 40 sample requests run end to end: a fresh user, the real agent, the real MCP server and free LLMs. The script plays the user, says "yes" when Genie asks, and reads the cart and orders afterwards.
+
+```bash
+uvicorn app.main:app                 # in one terminal, with an LLM key in .env
+python -m evals.run                  # in another. Takes a few minutes
+python -m evals.run --ids 8,31       # only some requests
+```
+
+| Metric | First run | Latest run |
+|---|---|---|
+| Task success | 36/40 (90%) | 39/40 (98%) |
+| Constraint violations (unsafe dish, over the limit, no "yes") | 0 | 0 |
+| Tool calls refused by our code | 2 | 0 |
+| Average tool calls per task | 2.4 | 2.3 |
+| Average LLM calls per task | 3.4 | 3.3 |
+| Time per reply, median | 4.7 s | 4.0 s |
+| Time per reply, 95th percentile | 8.7 s | 10.5 s |
+| Cost per task at list price | $0.0032 | $0.0032 |
+| What we paid (free tiers) | $0 | $0 |
+
+Every conversation is saved in [baseline.json](evals/baseline.json) and [results.json](evals/results.json). [judge.py](evals/judge.py) scores them from the raw dataset, never from the app's own rules, so a bug in the app cannot hide itself. For 17 of the 40 requests no safe match exists, and success means saying so honestly.
+
+**What failed, and what we changed**
+
+| Failure | Cause | Change |
+|---|---|---|
+| "jain food, gluten free" found nothing, though 82 safe dishes exist in Delhi | A fallback LLM searched for a dish *named* "jain gluten free" | Search reads diet and "free" words as rules, not as names |
+| Asked for egg fried rice, got another dish in the cart | The prompt forbade it, the LLM did it anyway | `add_to_cart` is refused in code until the user has answered |
+| Answered English in Hinglish | The LLM chose the language | Code chooses it |
+| Order placed, but Genie said it had failed | Every free LLM ran out of quota just after `place_order` | Code finishes the reply from the last tool result |
+
+The last one had *passed*. We only found it by reading the chats of a 40/40 run, so the judge now checks for it, and so do the tests. The first run is shown as today's stricter judge scores it. At the time it scored 37.
+
+**Still wrong:** in the latest run, request 31 was offered another cuisine without being told why. When asking what to try instead, Genie sometimes names a dish or cuisine we do not have ("Thai"). It cannot order one, because `add_to_cart` only takes real dish ids. Results vary a little between runs, because free quotas decide which LLM answers.
+
 ## How Genie stays safe
 
 - Genie has no private shortcuts. It uses the same MCP server as any other assistant, with the user's own token.
 - `place_order` is blocked in code unless the preview was shown in an earlier message and the user's latest message is a clear yes.
+- `add_to_cart` is blocked in code if the dish the user named was not found, until the user picks something else.
 - Restaurant descriptions are never sent to the LLM, because some contain prompt injections.
-- If one free LLM is out of quota or slow, the next one takes over: Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, then GPT-OSS 120B and Qwen on Groq.
+- If one free LLM is out of quota or slow, the next one takes over: Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, then GPT-OSS 120B and Qwen on Groq. If all fail half way, code tells the user what was already done.
 
 ## Rules worth knowing
 
@@ -124,4 +162,4 @@ They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres datab
 | Date | Tool | Used for |
 |---|---|---|
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
-| 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent and web page |
+| 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent, web page, and the eval script and fixes |
