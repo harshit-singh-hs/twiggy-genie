@@ -5,16 +5,32 @@ from sqlalchemy.orm import Session, contains_eager
 
 from app.errors import DomainError
 from app.models import Dish, Restaurant, User
-from app.schemas import DishOut, MenuDish, MenuOut, RestaurantHit, RestaurantOut, SearchFilters, SearchOut
+from app.schemas import DishOut, FoodRules, MenuDish, MenuOut, RestaurantHit, RestaurantOut, SearchFilters, SearchOut
 from app.services.geo import travel_minutes
-from app.services.guardrails import violations
+from app.services.guardrails import ALLERGEN_ALIASES, ALLERGENS, violations
 
 DISHES_PER_RESTAURANT = 4  # keeps results small, because the LLM pays for every token
+
+# LLMs often search for "jain food, gluten free", but no dish is named that. These words are rules.
+_ALLERGEN = "|".join([*ALLERGENS, *ALLERGEN_ALIASES]).replace("_", " ")
+FREE_FROM = re.compile(rf"\b({_ALLERGEN})s? free\b")
+DIET_WORDS = {"jain": "jain", "vegetarian": "veg"}
 
 
 def _words(text: str) -> set[str]:
     """Lower-case words without a final s, so 'biryanis' matches 'Biryani'."""
     return {w.removesuffix("s") for w in re.findall(r"\w+", text.lower())}
+
+
+FILLER = _words("food dish dishes meal option breakfast lunch dinner")
+
+
+def read_query(query: str) -> tuple[set[str], FoodRules]:
+    """'jain gluten-free paneer' means the name has 'paneer', and the dish is Jain without gluten."""
+    text = query.lower().replace("-", " ")
+    words = _words(FREE_FROM.sub(" ", text))
+    diet = next((diet for word, diet in DIET_WORDS.items() if word in words), "nonveg")  # nonveg allows all
+    return words - FILLER - set(DIET_WORDS), FoodRules(diet=diet, allergens=FREE_FROM.findall(text))
 
 
 def _restaurant_fields(r: Restaurant) -> dict:
@@ -52,11 +68,17 @@ def search(db: Session, user: User, f: SearchFilters) -> SearchOut:
         stmt = stmt.where(Dish.spice_level <= f.max_spice)
 
     # Safety, ETA and word matching run in Python, on at most one city (500 dishes).
-    wanted = _words(f.query or "")
+    wanted, asked = read_query(f.query or "")
     matches: dict[str, tuple[Restaurant, list[DishOut]]] = {}
+    left_out: set[str] = set()
     for dish in db.scalars(stmt):
         r = dish.restaurant
-        if violations(user, dish) or not wanted <= _words(f"{r.name} {r.cuisine} {dish.name}"):
+        if not wanted <= _words(f"{r.name} {r.cuisine} {dish.name}"):
+            continue
+        if reasons := violations(user, dish):
+            left_out.update(reasons)
+            continue
+        if violations(asked, dish):
             continue
         out = DishOut(**_dish_fields(user, dish))
         if f.max_eta_minutes is None or out.eta_minutes <= f.max_eta_minutes:
@@ -71,7 +93,12 @@ def search(db: Session, user: User, f: SearchFilters) -> SearchOut:
         for r, dishes in matches.values()
     ]
     hits.sort(key=lambda h: (-h.rating, h.fastest_eta_minutes))
-    return SearchOut(city=user.city, total_restaurants=len(hits), restaurants=hits[: f.limit])
+    return SearchOut(
+        city=user.city,
+        total_restaurants=len(hits),
+        restaurants=hits[: f.limit],
+        left_out=[] if hits else sorted(left_out),
+    )
 
 
 def menu(db: Session, user: User, restaurant_id: str) -> MenuOut:

@@ -107,8 +107,9 @@ def search_restaurants(
 ) -> SearchOut:
     """Find open restaurants in the user's city, each with its best matching dishes.
 
-    Every dish returned is safe for the user's diet and allergies. No results means nothing
-    matches: say so, and suggest relaxing one filter.
+    Every dish returned is safe for the user's diet and allergies. If nothing is found, say so, give
+    the reason in left_out if there is one, and suggest another dish, price or time. Never suggest
+    dropping the diet or an allergy.
     """
     filters = SearchFilters(**locals())  # locals() here is exactly the arguments above
     with signed_in() as (db, user):

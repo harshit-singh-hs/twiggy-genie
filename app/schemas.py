@@ -18,9 +18,12 @@ Budget = Annotated[int, Field(gt=0, le=100_000)]
 # ---- accounts ----
 
 
-class EvalProfile(BaseModel):
+class FoodRules(BaseModel):
     diet: Diet
     allergens: Allergens = []
+
+
+class EvalProfile(FoodRules):
     city: City = "Bengaluru"
     budget: Budget = 500
 
@@ -71,9 +74,15 @@ class ProfileOut(BaseModel):
 
 # Named types, so the REST API and the MCP tool share the same limits and descriptions.
 Query = Annotated[
-    str | None, Field(max_length=100, description="Words in the restaurant, cuisine or dish name, like 'paneer'")
+    str | None,
+    Field(
+        max_length=100,
+        description="Only words from a restaurant, cuisine or dish name, like 'paneer'. "
+        "Never diet or allergy words: those are already applied",
+    ),
 ]
-Cuisine = Annotated[str | None, Field(max_length=50, description="For example Biryani, Chinese, Desserts")]
+CUISINES = ("Biryani", "Chinese", "Desserts", "Healthy", "North Indian", "Seafood", "South Indian", "Street Food")
+Cuisine = Annotated[str | None, Field(max_length=50, description=f"One of: {', '.join(CUISINES)}")]
 VegOnly = Annotated[bool, Field(description="Only vegetarian dishes. The user's own diet always applies")]
 MaxPrice = Annotated[int | None, Field(ge=0, description="Highest price of one dish, in rupees")]
 MinRating = Annotated[float | None, Field(ge=0, le=5, description="Lowest restaurant rating")]
@@ -135,6 +144,7 @@ class SearchOut(BaseModel):
     city: str
     total_restaurants: int
     restaurants: list[RestaurantHit]
+    left_out: list[str] = Field([], description="If nothing was found: why matching dishes are unsafe for this user")
 
 
 class MenuOut(BaseModel):

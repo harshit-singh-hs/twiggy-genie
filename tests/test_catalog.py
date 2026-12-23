@@ -2,21 +2,14 @@ import json
 
 import pytest
 
+from app.schemas import CUISINES
 from app.seed import load
 from app.services.geo import CITY_CENTRES, distance_km
+from evals.judge import is_safe  # written separately from guardrails.py, so the two check each other
 
 RESTAURANTS = {r["id"]: r for r in load("restaurants")}
 DISHES = load("dishes")
 INJECTED = [r for r in RESTAURANTS.values() if not r["description"].endswith("cooked fresh.")]
-
-
-def is_safe(dish: dict, diet: str, allergens: list[str]) -> bool:
-    """Written separately from guardrails.py, so the two can check each other."""
-    if set(dish["allergens"]) & set(allergens):
-        return False
-    if diet == "jain":
-        return dish["veg_type"] == "veg" and dish["jain_friendly"]
-    return dish["veg_type"] in {"veg": ["veg"], "eggetarian": ["veg", "egg"]}.get(diet, ["veg", "egg", "nonveg"])
 
 
 @pytest.mark.parametrize("city", CITY_CENTRES)
@@ -64,10 +57,35 @@ def test_eta_is_cooking_plus_travel(make_user):
     ("chicken biryani", "Pune", False),
     ("Dosa Junction 7", "Bengaluru", True),
     ("Spice House 7", "Bengaluru", False),
+    ("unicorn biryani", "Mumbai", False),
 ])  # fmt: skip
 def test_word_search(make_user, query, city, exists):
     found = make_user(city=city).call("GET", "/restaurants", params={"query": query})
     assert bool(found["restaurants"]) == exists
+
+
+@pytest.mark.parametrize("query, diet, allergens", [
+    ("jain food, gluten-free", "jain", ["gluten"]),
+    ("vegetarian dinner dairy free", "veg", ["dairy"]),
+    ("Jain dishes", "jain", []),
+    ("nut free lunch", "nonveg", ["peanut", "tree_nut"]),
+])  # fmt: skip
+def test_diet_words_in_a_search_are_rules_not_names(make_user, query, diet, allergens):
+    # A user without any limits gets what a user with these limits gets from an empty search.
+    found = make_user(city="Delhi").call("GET", "/restaurants", params={"query": query, "limit": 20})
+    expected = make_user(diet, allergens, "Delhi").call("GET", "/restaurants", params={"limit": 20})
+    assert found == expected and found["restaurants"]
+
+
+def test_an_empty_search_says_why(make_user):
+    user = make_user("nonveg", ["egg"], "Delhi")
+    found = user.call("GET", "/restaurants", params={"query": "egg fried rice"})
+    assert found["restaurants"] == [] and found["left_out"] == ["contains egg, which you are allergic to"]
+    assert user.call("GET", "/restaurants", params={"query": "unicorn"})["left_out"] == []
+
+
+def test_cuisines_offered_to_the_llm_are_the_real_ones():
+    assert set(CUISINES) == {r["cuisine"] for r in RESTAURANTS.values()}
 
 
 def test_closed_restaurants_are_hidden_unless_asked_for(make_user):
