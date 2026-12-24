@@ -56,7 +56,7 @@ Keep replies to one to three short sentences."""
 
 HINGLISH = re.compile(
     r"\b(hai|hain|kya|mujhe|mera|chahiye|chaiye|kuch|nahi|nahin|karo|kardo|kar|haan|bhai|yaar|khana|wala|aur"
-    r"|mangwa|mangao|accha|acha|thoda|theek|thik|batao|dikhao|sasta|teekha|jaldi)\b",
+    r"|mangwa|mangao|accha|acha|thoda|theek|thik|batao|dikhao|sasta|teekha|jaldi|wahi|hamesha|hoon)\b",
     re.IGNORECASE,
 )
 

@@ -193,7 +193,7 @@ def test_said_yes(text, expected):
 
 @pytest.mark.parametrize("text, expected", [
     ("egg fried rice please", "English"), ("dosa under ₹300", "English"), ("make it two", "English"),
-    ("kuch teekha chahiye", "Hinglish"), ("Ek dosa mangwa do", "Hinglish"), ("मुझे डोसा चाहिए", "the language"),
+    ("kuch teekha chahiye", "Hinglish"), ("Ek dosa mangwa do", "Hinglish"), ("wahi jo hamesha mangwata hoon", "Hinglish"), ("मुझे डोसा चाहिए", "the language"),
 ])  # fmt: skip
 def test_reply_language(text, expected):
     assert reply_language(text).startswith(expected)
