@@ -6,8 +6,7 @@ import time
 import pytest
 import uvicorn
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import event
 
 from app.config import settings
 from app.db import SessionLocal, make_engine
@@ -17,12 +16,11 @@ from app.seed import seed
 
 
 @pytest.fixture(scope="session")
-def session_factory():
-    """In-memory SQLite by default. Set TEST_DATABASE_URL to run the same tests on Postgres."""
-    if url := os.getenv("TEST_DATABASE_URL"):
-        engine = make_engine(url)
-    else:
-        engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+def session_factory(tmp_path_factory):
+    """A temporary SQLite file by default. Set TEST_DATABASE_URL to run the same tests on Postgres."""
+    url = os.getenv("TEST_DATABASE_URL")
+    engine = make_engine(url or f"sqlite:///{tmp_path_factory.mktemp('db') / 'test.db'}")
+    if not url:
         # SQLite ignores foreign keys unless asked; Postgres always checks them.
         event.listen(engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
     Base.metadata.create_all(engine)

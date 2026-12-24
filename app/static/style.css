@@ -68,7 +68,8 @@ aside { border-left: 1px solid var(--line); background: var(--card); padding: 1.
 .total { border-top: 1px solid var(--line); margin-top: .4rem; padding-top: .6rem; font-weight: 700; }
 .note { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
 .warn { background: #fdf3dc; border-radius: 8px; padding: .4rem .7rem; font-size: .9rem; margin-top: .6rem; }
-.actions { display: flex; gap: .6rem; margin-top: .9rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.card .actions { margin-top: .9rem; }
 .stepper { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
 .stepper button { padding: 0 .6rem; }
 .order { min-width: min(420px, 100%); }

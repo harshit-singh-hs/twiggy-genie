@@ -39,9 +39,10 @@ from app.schemas import (
     ReplaceCart,
     SearchFilters,
     SearchOut,
+    UsualOut,
     VegOnly,
 )
-from app.services import accounts, cart, catalog, orders
+from app.services import accounts, cart, catalog, orders, preferences
 
 INSTRUCTIONS = """Order food from Twiggy for the signed-in user.
 Find dishes with search_restaurants, add them by id with add_to_cart, then call preview_order.
@@ -178,6 +179,13 @@ def cancel_order(order_id: str) -> OrderOut:
     """Cancel an order. Only possible before the restaurant starts preparing it."""
     with signed_in() as (db, user):
         return orders.cancel(db, user, order_id)
+
+
+@mcp.tool(title="Get usual", annotations=READ)
+def get_usual() -> UsualOut:
+    """What the user orders most, from their past orders. Use it for "my usual" or "the same as always"."""
+    with signed_in() as (db, user):
+        return preferences.usual(db, user)
 
 
 mcp_app = mcp.streamable_http_app(

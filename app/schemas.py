@@ -228,6 +228,21 @@ class PlaceOut(BaseModel):
     confirmation_id: str | None = Field(None, description="Only set when a second confirmation is required")
 
 
+class UsualDish(BaseModel):
+    dish_id: str
+    name: str
+    restaurant_name: str
+    price: int
+    times_ordered: int
+    usual_quantity: int
+    problem: str | None = Field(None, description="Why it cannot be ordered right now, if so")
+
+
+class UsualOut(BaseModel):
+    dishes: list[UsualDish] = Field(description="Most often ordered first. Empty for a new user")
+    favourite_cuisine: str | None
+
+
 # ---- Genie ----
 
 

@@ -74,14 +74,15 @@ async function openApp() {
   localStorage.setItem("token", token);
   page.abort();
   page = new AbortController();
-  const [me, history, orders] = await Promise.all([
-    api("GET", "/me"), api("GET", "/genie/history"), api("GET", "/orders"), refreshCart(),
+  const [me, history, orders, usual] = await Promise.all([
+    api("GET", "/me"), api("GET", "/genie/history"), api("GET", "/orders"), api("GET", "/usual"), refreshCart(),
   ]);
   const avoids = me.allergens.length ? `, no ${me.allergens.join(", ").replace("_", " ")}` : "";
   $("who").textContent = `${me.name}: ${me.diet}${avoids}, ${me.city}`;
   $("messages").replaceChildren();
   add("genie", `Hi ${me.name}! What would you like to eat?`);
   history.forEach((line) => add(line.role === "user" ? "user" : "genie", line.text));
+  if (!history.length) addSuggestions(usual.dishes[0]);
   orders.filter((order) => !FINISHED.includes(order.status)).forEach((order) => followOrder(order.id));
   $("welcome").hidden = true;
   $("app").hidden = false;
@@ -198,6 +199,7 @@ const TOOL_NAMES = {
   place_order: "Place order",
   track_order: "Track order",
   cancel_order: "Cancel order",
+  get_usual: "Usual order",
 };
 
 function add(className, text = "", tag = "div") {
@@ -205,6 +207,17 @@ function add(className, text = "", tag = "div") {
   $("messages").append(node);
   node.scrollIntoView({ block: "end" });
   return node;
+}
+
+function addSuggestions(favourite) {
+  const ideas = { "Something spicy under ₹300": "Something spicy under ₹300", "A light lunch": "Get me a light lunch" };
+  if (favourite && !favourite.problem) ideas[`My usual: ${favourite.name}`] = "Order my usual";
+  const box = add("actions");
+  for (const [label, message] of Object.entries(ideas)) {
+    const button = el("button", "", label);
+    button.onclick = () => send(message);
+    box.append(button);
+  }
 }
 
 function addTrace(event) {

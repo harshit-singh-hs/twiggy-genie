@@ -1,5 +1,6 @@
 """Genie's agent loop: ask the LLM, run the MCP tools it picks, repeat until it answers."""
 
+import asyncio
 import json
 import re
 from collections.abc import Callable
@@ -22,9 +23,12 @@ You are Genie, the ordering assistant inside the Twiggy app.
 Ask or act:
 - Act if the user has given at least one real clue: a dish, cuisine, taste, price, time or restaurant,
   now or earlier in the chat. Use sensible defaults for the rest and do not ask about them.
+- Never ask about diet, allergies, city or budget: you already have them.
 - Ask exactly one short question, without calling any tool, if there is no clue at all
   ("something nice", "I'm hungry"), or if words like "it" or "make it two" point to nothing in the
-  cart or chat.
+  cart or chat. If the user has a usual dish without a problem, offer it in that question.
+- "My usual" means the first dish under "Usually orders". Add its usual_quantity and preview it. If it
+  has a problem, say what and offer the next one. If there are none, say so and ask what they want.
 
 Ordering:
 - When asked to order, pick the best match, add it, call preview_order and ask for a "yes", all in one turn.
@@ -103,6 +107,8 @@ def summarise(tool: str, data: dict) -> str:
         return f"Total ₹{data['cart']['total']}, waiting for your yes"
     if tool == "place_order":
         return data["message"]
+    if tool == "get_usual":
+        return f"Found {len(data['dishes'])} usual dishes"
     if tool in ("track_order", "cancel_order"):
         return f"Order is {data['status']}"
     return f"{sum(i['quantity'] for i in data['items'])} in cart, ₹{data['total']}"
@@ -117,11 +123,12 @@ def unfinished_reply(tool: str, data: dict) -> str:
     return f"My AI is busy, so I stopped half way. So far: {summarise(tool, data)}."
 
 
-def system_prompt(user: ProfileOut, server_instructions: str, cart: dict, text: str) -> str:
+def system_prompt(user: ProfileOut, server_instructions: str, cart: dict, usual: dict, text: str) -> str:
     profile = user.model_dump(include={"name", "city", "diet", "allergens", "budget"})
     return (
         f"{server_instructions}\n{RULES}\n\n"
         f"User: {json.dumps(profile, ensure_ascii=False)}\n"
+        f"Usually orders: {json.dumps(usual, ensure_ascii=False)}\n"
         f"Cart now: {json.dumps(cart, ensure_ascii=False)}\n"
         f"Reply in {reply_language(text)}."
     )
@@ -172,12 +179,17 @@ async def run_turn(
         httpx2.AsyncClient(headers=headers, timeout=30) as http,
         Client(streamable_http_client(settings.mcp_url, http_client=http)) as mcp,
     ):
+        listed, cart, usual = await asyncio.gather(
+            mcp.list_tools(), mcp.call_tool("view_cart", {}), mcp.call_tool("get_usual", {})
+        )
         tools = [
             {"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.input_schema}}
-            for t in (await mcp.list_tools()).tools
+            for t in listed.tools
         ]
-        cart = (await mcp.call_tool("view_cart", {})).structured_content
-        system = {"role": "system", "content": system_prompt(user, mcp.instructions or "", cart, text)}
+        prompt = system_prompt(
+            user, mcp.instructions or "", cart.structured_content, usual.structured_content, text
+        )
+        system = {"role": "system", "content": prompt}
 
         for _ in range(MAX_STEPS):
             try:

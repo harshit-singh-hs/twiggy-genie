@@ -19,8 +19,9 @@ from app.schemas import (
     SearchFilters,
     SearchOut,
     SetQuantityIn,
+    UsualOut,
 )
-from app.services import cart, catalog, orders
+from app.services import cart, catalog, orders, preferences
 from app.services.simulator import FINISHED
 
 router = APIRouter(prefix="/api", tags=["shop"])
@@ -70,6 +71,11 @@ def place_order(data: PlaceIn, user: CurrentUser, db: DB) -> PlaceOut:
 @router.get("/orders")
 def order_history(user: CurrentUser, db: DB) -> list[OrderOut]:
     return orders.history(db, user)
+
+
+@router.get("/usual")
+def get_usual(user: CurrentUser, db: DB) -> UsualOut:
+    return preferences.usual(db, user)
 
 
 @router.get("/orders/{order_id}")

@@ -17,6 +17,7 @@ Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
 | M5 Guardrails in code | Done, shared by the API, MCP and Genie |
 | M6 Evals | Done, 39 of 40 tasks pass ([results](#evals)) |
 | G1 Streaming with a tool-call trace | Done |
+| G2 Preference memory ("my usual") | Done, counted from past orders |
 | G3 Live order tracking in the chat | Done, over server-sent events |
 
 ## Run it locally
@@ -85,12 +86,13 @@ npx @modelcontextprotocol/inspector --cli https://twiggy-genie-eight-rose.vercel
 | `search_restaurants` | Finds open restaurants and safe dishes, with filters |
 | `get_menu` | Full menu, marking dishes the user cannot have |
 | `add_to_cart` | Adds a dish, or refuses it with a reason |
-| `update_cart_item` | Changes a quantity, or removes a dish (our one extra tool) |
+| `update_cart_item` | Changes a quantity, or removes a dish (an extra tool) |
 | `view_cart` | Items, total and ETA |
 | `preview_order` | Checks the cart and returns a confirmation id |
 | `place_order` | Needs that id. Above ₹2,000 it asks for a second confirmation |
 | `track_order` | Status and timeline |
 | `cancel_order` | Works until the restaurant starts preparing |
+| `get_usual` | The dishes this user orders most, and whether each can be ordered now (also extra) |
 
 ## Deploy
 
@@ -103,7 +105,7 @@ Set `DATABASE_URL` in the Vercel project, and run `python -m app.seed` once from
 pytest
 ```
 
-They run on in-memory SQLite. Set `TEST_DATABASE_URL` to an empty Postgres database to run them there, which also turns on the parallel-request tests.
+They run on a temporary SQLite file. Set `TEST_DATABASE_URL` to an empty Postgres database to run them there, which also turns on the parallel-request tests.
 
 ## Evals
 
@@ -152,6 +154,7 @@ The last one had *passed*. We only found it by reading the chats of a 40/40 run,
 
 ## Rules worth knowing
 
+- **"My usual"** is the dish the user ordered most often in their last 30 orders, in the quantity they usually take. Cancelled orders do not count. Nothing extra is stored, so there is nothing to go out of date.
 - **ETA** is the dish's `prep_minutes` plus straight-line distance at 25 km/h, rounded up. Without an exact location, distance is measured from the city centre.
 - **Closed** means `is_open: false` in the dataset. `open_hours` is shown to the user but does not block orders.
 - **Totals** are dish prices only. There are no delivery fees or taxes.
@@ -164,4 +167,4 @@ The last one had *passed*. We only found it by reading the chats of a 40/40 run,
 |---|---|---|
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
 | 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent, web page, and the eval script and fixes |
-| 24 Dec | Claude Code | Live order tracking and its tests |
+| 24 Dec | Claude Code | Live order tracking, "my usual", and their tests |
