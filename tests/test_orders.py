@@ -1,9 +1,13 @@
+import json
 from datetime import timedelta
 
 import pytest
 
+from app.db import SessionLocal
 from app.models import Confirmation, Order, utcnow
+from app.routes import shop
 from app.seed import load
+from app.services import simulator
 
 RESTAURANTS = {r["id"]: r for r in load("restaurants")}
 DISHES = load("dishes")
@@ -203,3 +207,38 @@ def test_orders_are_private(make_user, db):
     stranger = make_user()
     assert stranger.error("GET", f"/orders/{order_id}", 404) == "ORDER_NOT_FOUND"
     assert stranger.error("POST", f"/orders/{order_id}/cancel", 404) == "ORDER_NOT_FOUND"
+
+
+def live_statuses(user, order_id: str) -> list[str]:
+    """Read the live stream until the server ends it."""
+    response = user.client.get(f"/api/orders/{order_id}/live", headers=user.headers)
+    assert response.headers["content-type"].startswith("text/event-stream")
+    return [json.loads(line[5:])["status"] for line in response.text.splitlines() if line.startswith("data:")]
+
+
+def test_live_stream_sends_every_status_once_and_then_ends(make_user, monkeypatch):
+    monkeypatch.setattr(shop, "LIVE_CHECK_SECONDS", 0.02)
+    user = make_user()
+    user.add("D0001")
+    order_id = place(user, preview(user)["confirmation_id"])["order"]["id"]
+    monkeypatch.setattr(simulator, "STAGES", [(name, i * 0.3) for i, (name, _) in enumerate(simulator.STAGES)])
+    seen = live_statuses(user, order_id)
+    assert seen == [name for name, _ in simulator.STAGES][-len(seen):] and len(seen) >= 3
+
+
+def test_live_stream_ends_when_the_order_is_cancelled(make_user, db, monkeypatch):
+    monkeypatch.setattr(shop, "LIVE_CHECK_SECONDS", 0.02)
+    user = make_user()
+    order_id = order_aged(user, db, 0)
+
+    def cancel_just_before_the_next_check():
+        user.call("POST", f"/orders/{order_id}/cancel")
+        return SessionLocal()
+
+    monkeypatch.setattr(shop, "SessionLocal", cancel_just_before_the_next_check)
+    assert live_statuses(user, order_id) == ["PLACED", "CANCELLED"]
+
+
+def test_live_stream_is_private(make_user, db):
+    order_id = order_aged(make_user(), db, 0)
+    assert make_user().error("GET", f"/orders/{order_id}/live", 404) == "ORDER_NOT_FOUND"

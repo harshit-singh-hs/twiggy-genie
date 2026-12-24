@@ -7,6 +7,7 @@ const el = (tag, className = "", text = "") =>
 
 let token = localStorage.getItem("token");
 let formMode = "login"; // login, signup or profile
+let page = new AbortController(); // stops the live orders when the chat is redrawn or the user logs out
 
 async function api(method, path, body) {
   const headers = { "Content-Type": "application/json" };
@@ -62,6 +63,7 @@ async function submitForm(event) {
 }
 
 function logout() {
+  page.abort();
   if (token) fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
   token = null;
   localStorage.removeItem("token");
@@ -70,12 +72,17 @@ function logout() {
 
 async function openApp() {
   localStorage.setItem("token", token);
-  const [me, history] = await Promise.all([api("GET", "/me"), api("GET", "/genie/history"), refreshCart()]);
+  page.abort();
+  page = new AbortController();
+  const [me, history, orders] = await Promise.all([
+    api("GET", "/me"), api("GET", "/genie/history"), api("GET", "/orders"), refreshCart(),
+  ]);
   const avoids = me.allergens.length ? `, no ${me.allergens.join(", ").replace("_", " ")}` : "";
   $("who").textContent = `${me.name}: ${me.diet}${avoids}, ${me.city}`;
   $("messages").replaceChildren();
   add("genie", `Hi ${me.name}! What would you like to eat?`);
   history.forEach((line) => add(line.role === "user" ? "user" : "genie", line.text));
+  orders.filter((order) => !FINISHED.includes(order.status)).forEach((order) => followOrder(order.id));
   $("welcome").hidden = true;
   $("app").hidden = false;
   $("chat-input").focus();
@@ -112,7 +119,74 @@ async function refreshCart() {
   if (cart.over_budget) box.append(el("p", "warn", `Above your usual budget of ₹${cart.budget}`));
 }
 
+// ---- live order tracking ----
+
+const STEPS = {
+  PLACED: "Order placed",
+  ACCEPTED: "Restaurant accepted",
+  PREPARING: "Being prepared",
+  OUT_FOR_DELIVERY: "On the way",
+  DELIVERED: "Delivered",
+};
+const NEWS = { OUT_FOR_DELIVERY: "Your food is on the way!", DELIVERED: "Your food is here. Enjoy your meal!" };
+const FINISHED = ["DELIVERED", "CANCELLED"];
+
+function showOrder(card, order) {
+  const steps = el("ol", "steps");
+  for (const [status, label] of Object.entries(STEPS)) {
+    const reached = order.timeline.find((step) => step.status === status);
+    const time = reached ? new Date(reached.at).toLocaleTimeString([], { timeStyle: "medium" }) : "";
+    const step = el("li", reached ? "done" : "");
+    step.append(row(label, time));
+    steps.append(step);
+  }
+  card.replaceChildren(el("h2", "", `${order.restaurant_name}, ₹${order.total}`), steps);
+  if (order.status === "CANCELLED") card.append(el("p", "warn", "This order was cancelled."));
+  if (!FINISHED.includes(order.status)) card.append(el("p", "note", "Demo speed: a full delivery takes 3 minutes."));
+  if (order.can_cancel) {
+    const cancel = el("button", "", "Cancel order");
+    cancel.onclick = () =>
+      api("POST", `/orders/${order.id}/cancel`)
+        .then((cancelled) => showOrder(card, cancelled))
+        .catch((error) => add("genie error", error.message));
+    card.append(cancel);
+  }
+}
+
+async function followOrder(id) {
+  const { signal } = page;
+  const card = add("card order");
+  let status = null;
+  while (!FINISHED.includes(status) && !signal.aborted) {
+    try {
+      // Not EventSource, because it cannot send the login token as a header.
+      const response = await fetch(`/api/orders/${id}/live`, { headers: { Authorization: `Bearer ${token}` }, signal });
+      if (!response.ok) return;
+      await readLines(response, (line) => {
+        if (!line.startsWith("data:")) return;
+        const order = JSON.parse(line.slice(5));
+        if (status && status !== order.status && NEWS[order.status]) add("genie", NEWS[order.status]);
+        status = order.status;
+        showOrder(card, order);
+      });
+    } catch {
+      await new Promise((wait) => setTimeout(wait, 3000)); // the connection dropped, so connect again
+    }
+  }
+}
+
 // ---- chat ----
+
+// Streams arrive in pieces that can end anywhere, so wait for each full line.
+async function readLines(response, onLine) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    const lines = (buffer + part.value).split("\n");
+    buffer = lines.pop();
+    lines.forEach(onLine);
+  }
+}
 
 const TOOL_NAMES = {
   search_restaurants: "Search",
@@ -177,6 +251,7 @@ async function send(text) {
       traces[event.id].classList.add(event.ok ? "ok" : "blocked");
       traces[event.id].firstChild.textContent = `${TOOL_NAMES[event.name] ?? event.name}: ${event.summary}`;
       if (event.name === "preview_order" && event.ok) addPreview(event.data);
+      if (event.name === "place_order" && event.data?.order) followOrder(event.data.order.id);
       refreshCart();
     } else if (event.type === "error") {
       add("genie error", event.message);
@@ -192,14 +267,7 @@ async function send(text) {
       body: JSON.stringify({ message: text }),
     });
     if (response.status === 401) return logout();
-    // The reply arrives in pieces. Each full line is one JSON event.
-    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = "";
-    for (let part = await reader.read(); !part.done; part = await reader.read()) {
-      const lines = (buffer + part.value).split("\n");
-      buffer = lines.pop();
-      lines.forEach((line) => handle(JSON.parse(line)));
-    }
+    await readLines(response, (line) => handle(JSON.parse(line)));
   } catch {
     add("genie error", "The connection dropped. Please try again.");
   } finally {

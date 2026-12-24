@@ -11,6 +11,7 @@ STAGES = [
     ("DELIVERED", 180),
 ]
 CANCELLABLE = {"PLACED", "ACCEPTED"}
+FINISHED = {"DELIVERED", "CANCELLED"}
 
 
 def timeline(placed_at: datetime, cancelled_at: datetime | None, now: datetime) -> list[tuple[str, datetime]]:

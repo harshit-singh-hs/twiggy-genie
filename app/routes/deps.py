@@ -9,7 +9,8 @@ from app.errors import DomainError
 from app.models import User
 from app.services import accounts
 
-DB = Annotated[Session, Depends(get_db)]
+# "function" closes the session before the response is sent, so a long stream never holds a connection.
+DB = Annotated[Session, Depends(get_db, scope="function")]
 Bearer = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]
 
 

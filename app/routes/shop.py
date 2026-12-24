@@ -1,7 +1,12 @@
+import asyncio
+from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from anyio import to_thread
+from fastapi import APIRouter, Depends, Query
+from fastapi.sse import EventSourceResponse
 
+from app.db import SessionLocal
 from app.routes.deps import DB, CurrentUser
 from app.schemas import (
     AddItemIn,
@@ -16,8 +21,10 @@ from app.schemas import (
     SetQuantityIn,
 )
 from app.services import cart, catalog, orders
+from app.services.simulator import FINISHED
 
 router = APIRouter(prefix="/api", tags=["shop"])
+LIVE_CHECK_SECONDS = 2
 
 
 @router.get("/restaurants")
@@ -68,6 +75,25 @@ def order_history(user: CurrentUser, db: DB) -> list[OrderOut]:
 @router.get("/orders/{order_id}")
 def track_order(order_id: str, user: CurrentUser, db: DB) -> OrderOut:
     return orders.track(db, user, order_id)
+
+
+@router.get("/orders/{order_id}/live", response_class=EventSourceResponse)
+async def live_order(
+    order: Annotated[OrderOut, Depends(track_order)], user: CurrentUser
+) -> AsyncIterator[OrderOut]:
+    """Server-sent events: the order now, then again at every status change until it is over."""
+
+    def read_again() -> OrderOut:
+        with SessionLocal() as db:
+            return orders.track(db, user, order.id)
+
+    yield order
+    while order.status not in FINISHED:
+        await asyncio.sleep(LIVE_CHECK_SECONDS)
+        newest = await to_thread.run_sync(read_again)
+        if newest.status != order.status:
+            order = newest
+            yield order
 
 
 @router.post("/orders/{order_id}/cancel")

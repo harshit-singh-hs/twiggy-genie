@@ -17,6 +17,7 @@ Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
 | M5 Guardrails in code | Done, shared by the API, MCP and Genie |
 | M6 Evals | Done, 39 of 40 tasks pass ([results](#evals)) |
 | G1 Streaming with a tool-call trace | Done |
+| G3 Live order tracking in the chat | Done, over server-sent events |
 
 ## Run it locally
 
@@ -154,7 +155,7 @@ The last one had *passed*. We only found it by reading the chats of a 40/40 run,
 - **ETA** is the dish's `prep_minutes` plus straight-line distance at 25 km/h, rounded up. Without an exact location, distance is measured from the city centre.
 - **Closed** means `is_open: false` in the dataset. `open_hours` is shown to the user but does not block orders.
 - **Totals** are dish prices only. There are no delivery fees or taxes.
-- **Order status** moves from PLACED to DELIVERED in 3 minutes, so it can be watched live. Orders can be cancelled until PREPARING.
+- **Order status** moves from PLACED to DELIVERED in 3 minutes, so it can be watched live in the chat (`GET /api/orders/{id}/live` streams every change). Orders can be cancelled until PREPARING.
 - **Allergens** we have no data for, such as mustard, are refused at sign-up instead of being ignored.
 
 ## AI usage log
@@ -163,3 +164,4 @@ The last one had *passed*. We only found it by reading the chats of a 40/40 run,
 |---|---|---|
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
 | 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent, web page, and the eval script and fixes |
+| 24 Dec | Claude Code | Live order tracking and its tests |
