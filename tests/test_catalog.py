@@ -77,6 +77,19 @@ def test_diet_words_in_a_search_are_rules_not_names(make_user, query, diet, alle
     assert found == expected and found["restaurants"]
 
 
+@pytest.mark.parametrize("query, limits", [
+    ("something spicy", {"min_spice": 3}), ("very spicy food", {"min_spice": 3}),
+    ("mild", {"max_spice": 2}), ("less spicy dishes", {"max_spice": 2}),
+    ("spicy biryani", {"query": "biryani", "min_spice": 3}),
+])  # fmt: skip
+def test_spicy_and_mild_are_levels_not_names(make_user, query, limits):
+    user = make_user(city="Chennai")
+    found, expected = (
+        user.call("GET", "/restaurants", params=params | {"limit": 20}) for params in ({"query": query}, limits)
+    )
+    assert found == expected and found["restaurants"]
+
+
 def test_an_empty_search_says_why(make_user):
     user = make_user("nonveg", ["egg"], "Delhi")
     found = user.call("GET", "/restaurants", params={"query": "egg fried rice"})

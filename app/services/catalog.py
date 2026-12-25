@@ -15,6 +15,7 @@ DISHES_PER_RESTAURANT = 4  # keeps results small, because the LLM pays for every
 _ALLERGEN = "|".join([*ALLERGENS, *ALLERGEN_ALIASES]).replace("_", " ")
 FREE_FROM = re.compile(rf"\b({_ALLERGEN})s? free\b")
 DIET_WORDS = {"jain": "jain", "vegetarian": "veg"}
+SPICE = re.compile(r"\b(less |not |very |extra )?(spicy|mild)\b")
 
 
 def _words(text: str) -> set[str]:
@@ -22,15 +23,19 @@ def _words(text: str) -> set[str]:
     return {w.removesuffix("s") for w in re.findall(r"\w+", text.lower())}
 
 
-FILLER = _words("food dish dishes meal option breakfast lunch dinner")
+FILLER = _words("food dish dishes meal option breakfast lunch dinner something anything")
 
 
-def read_query(query: str) -> tuple[set[str], FoodRules]:
-    """'jain gluten-free paneer' means the name has 'paneer', and the dish is Jain without gluten."""
+def read_query(query: str) -> tuple[set[str], FoodRules, range]:
+    """'spicy jain gluten-free paneer' means the name has 'paneer', the dish is Jain without gluten, and
+    its spice level is 3 to 5."""
     text = query.lower().replace("-", " ")
-    words = _words(FREE_FROM.sub(" ", text))
+    words = _words(SPICE.sub(" ", FREE_FROM.sub(" ", text)))
     diet = next((diet for word, diet in DIET_WORDS.items() if word in words), "nonveg")  # nonveg allows all
-    return words - FILLER - set(DIET_WORDS), FoodRules(diet=diet, allergens=FREE_FROM.findall(text))
+    spice = range(6)  # any level
+    if said := SPICE.search(text):
+        spice = range(3) if said[2] == "mild" or said[1] in ("less ", "not ") else range(3, 6)
+    return words - FILLER - set(DIET_WORDS), FoodRules(diet=diet, allergens=FREE_FROM.findall(text)), spice
 
 
 def _restaurant_fields(r: Restaurant) -> dict:
@@ -68,7 +73,7 @@ def search(db: Session, user: User, f: SearchFilters) -> SearchOut:
         stmt = stmt.where(Dish.spice_level <= f.max_spice)
 
     # Safety, ETA and word matching run in Python, on at most one city (500 dishes).
-    wanted, asked = read_query(f.query or "")
+    wanted, asked, spice = read_query(f.query or "")
     matches: dict[str, tuple[Restaurant, list[DishOut]]] = {}
     left_out: set[str] = set()
     for dish in db.scalars(stmt):
@@ -78,7 +83,7 @@ def search(db: Session, user: User, f: SearchFilters) -> SearchOut:
         if reasons := violations(user, dish):
             left_out.update(reasons)
             continue
-        if violations(asked, dish):
+        if violations(asked, dish) or dish.spice_level not in spice:
             continue
         out = DishOut(**_dish_fields(user, dish))
         if f.max_eta_minutes is None or out.eta_minutes <= f.max_eta_minutes:
