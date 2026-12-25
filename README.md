@@ -4,7 +4,7 @@ Order food from any AI assistant over MCP, or from Twiggy's own web agent, Genie
 
 **Live:** https://twiggy-genie-eight-rose.vercel.app ([API docs](https://twiggy-genie-eight-rose.vercel.app/docs))
 
-Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
+Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop). [ARCHITECTURE.md](ARCHITECTURE.md) explains how it fits together and why.
 
 ## Feature status
 
@@ -185,4 +185,4 @@ Invented words are dangerous here, because "okay" can place an order. So the pag
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
 | 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent, web page, and the eval script and fixes |
 | 24 Dec | Claude Code | Live order tracking, "my usual", and their tests |
-| 25 Dec | Claude Code | Voice ordering: comparing the free listeners, the code and its tests |
+| 25 Dec | Claude Code | Voice ordering: comparing the free listeners, the code and its tests. ARCHITECTURE.md |
