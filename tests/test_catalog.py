@@ -94,6 +94,7 @@ def test_an_empty_search_says_why(make_user):
     user = make_user("nonveg", ["egg"], "Delhi")
     found = user.call("GET", "/restaurants", params={"query": "egg fried rice"})
     assert found["restaurants"] == [] and found["left_out"] == ["contains egg, which you are allergic to"]
+    assert "Search again" in found["next_step"]
     assert user.call("GET", "/restaurants", params={"query": "unicorn"})["left_out"] == []
 
 

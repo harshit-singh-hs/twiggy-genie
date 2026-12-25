@@ -9,6 +9,7 @@ from app.schemas import DishOut, FoodRules, MenuDish, MenuOut, RestaurantHit, Re
 from app.services.geo import travel_minutes
 from app.services.guardrails import ALLERGEN_ALIASES, ALLERGENS, violations
 
+NOTHING_FOUND = "Search again with fewer words or filters, then offer the user one or two of those dishes with prices."
 DISHES_PER_RESTAURANT = 4  # keeps results small, because the LLM pays for every token
 
 # LLMs often search for "jain food, gluten free", but no dish is named that. These words are rules.
@@ -103,6 +104,7 @@ def search(db: Session, user: User, f: SearchFilters) -> SearchOut:
         total_restaurants=len(hits),
         restaurants=hits[: f.limit],
         left_out=[] if hits else sorted(left_out),
+        next_step=None if hits else NOTHING_FOUND,
     )
 
 

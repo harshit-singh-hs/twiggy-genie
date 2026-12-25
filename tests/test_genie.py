@@ -15,8 +15,9 @@ def tool(name: str, **args) -> dict:
 
 
 @pytest.fixture(autouse=True)
-def rested_models():
+def rested_models(monkeypatch):
     llm._resting_until.clear()
+    monkeypatch.setattr(llm, "SECOND_ROUND", 0)
 
 
 @pytest.fixture
@@ -114,7 +115,13 @@ def all_models_fail(messages: list[dict]):
     raise APIConnectionError(request=httpx2.Request("POST", "http://llm"))
 
 
-DOWN = [all_models_fail] * len(llm.MODELS)
+ONE_ROUND = [all_models_fail] * len(llm.MODELS)
+DOWN = ONE_ROUND * 2
+
+
+def test_all_llms_get_a_second_chance(genie, make_user):
+    events = genie(make_user(), "a dosa", *ONE_ROUND, "Which one?")
+    assert [e["type"] for e in events] == ["text", "done"]
 
 
 def test_user_is_told_what_happened_if_the_llms_fail_half_way(genie, make_user):
@@ -169,8 +176,8 @@ def test_next_model_takes_over_and_all_failing_is_reported(make_user, mcp_url, m
     for working_from, last_event in [(2, "done"), (99, "error")]:
         response = user.client.post("/api/genie/chat", json={"message": "hi"}, headers=user.headers)
         assert json.loads(response.text.splitlines()[-1])["type"] == last_event
-    # The second message skips models 0 and 1, which failed a moment ago.
-    assert tried == [0, 1, 2, 2, 3]
+    # The second message skips models 0 and 1, which failed a moment ago. The last four are the second round.
+    assert tried == [0, 1, 2] + [2, 3] + [0, 1, 2, 3]
     assert "try again in a minute" in response.text
 
 

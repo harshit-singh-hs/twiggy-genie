@@ -145,6 +145,7 @@ class SearchOut(BaseModel):
     total_restaurants: int
     restaurants: list[RestaurantHit]
     left_out: list[str] = Field([], description="If nothing was found: why matching dishes are unsafe for this user")
+    next_step: str | None = Field(None, description="What to do if nothing was found")
 
 
 class MenuOut(BaseModel):
