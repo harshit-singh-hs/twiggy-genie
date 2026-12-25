@@ -68,6 +68,7 @@ def test_word_search(make_user, query, city, exists):
     ("jain food, gluten-free", "jain", ["gluten"]),
     ("vegetarian dinner dairy free", "veg", ["dairy"]),
     ("Jain dishes", "jain", []),
+    ("light jain lunch", "jain", []),
     ("nut free lunch", "nonveg", ["peanut", "tree_nut"]),
 ])  # fmt: skip
 def test_diet_words_in_a_search_are_rules_not_names(make_user, query, diet, allergens):

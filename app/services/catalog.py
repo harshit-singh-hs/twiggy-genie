@@ -24,7 +24,10 @@ def _words(text: str) -> set[str]:
     return {w.removesuffix("s") for w in re.findall(r"\w+", text.lower())}
 
 
-FILLER = _words("food dish dishes meal option breakfast lunch dinner something anything")
+# These words do not tell one dish from another, so a search ignores them.
+FILLER = _words(
+    "food dish dishes meal option breakfast lunch dinner something anything light tasty nice good best cheap popular"
+)
 
 
 def read_query(query: str) -> tuple[set[str], FoodRules, range]:
