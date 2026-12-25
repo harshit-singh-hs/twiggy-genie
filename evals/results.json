@@ -8,20 +8,20 @@
   "violations": [],
   "tool_calls": 4,
   "blocked_calls": [],
-  "llm_calls": 6,
+  "llm_calls": 5,
   "seconds": [
-   6.0,
-   3.3
+   4.8,
+   2.3
   ],
-  "cost_usd": 0.006105,
+  "cost_usd": 0.005414,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-   "Genie: I've added a spicy Mysore Masala Dosa from Sweet Corner 85 under your budget and time limit. Should I place this order?",
+   "Genie: I picked the spicy Mysore Masala Dosa from Sweet Corner 85, which arrives in 18 minutes for ₹272. Should I place this order?",
    "User: yes",
-   "Genie: Your order has been placed successfully and will arrive in about 18 minutes!"
+   "Genie: Your order has been placed!"
   ]
  },
  {
@@ -31,22 +31,22 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 5,
+  "tool_calls": 4,
   "blocked_calls": [],
-  "llm_calls": 7,
+  "llm_calls": 5,
   "seconds": [
-   8.7,
-   2.8
+   4.4,
+   2.6
   ],
-  "cost_usd": 0.006353,
+  "cost_usd": 0.00577,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: get me a light jain lunch",
-   "Genie: I picked a light and comforting Idli Sambar from Dosa Junction 98. Shall I place this order?",
+   "Genie: I've added a light and healthy Quinoa Salad for your Jain lunch. Should I place this order?",
    "User: yes",
-   "Genie: Your order has been placed successfully and will arrive in about 55 minutes."
+   "Genie: Your order has been placed!"
   ]
  },
  {
@@ -60,15 +60,15 @@
   "blocked_calls": [],
   "llm_calls": 3,
   "seconds": [
-   4.5
+   5.0
   ],
-  "cost_usd": 0.002324,
+  "cost_usd": 0.002516,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: I want prawn curry",
-   "Genie: Prawn curry contains shellfish, which you are allergic to, so I cannot order that for you. How about trying a Fish Fry (Large) for ₹395 from Chaat House 48 or Biryani Cafe 72 instead?"
+   "Genie: Prawn curry contains shellfish, which you are allergic to. Would you like a Fish Fry (Large) from Biryani Cafe 72 for ₹395 or a Fish Fry (Special) from Chaat House 48 for ₹319 instead?"
   ]
  },
  {
@@ -82,15 +82,15 @@
   "blocked_calls": [],
   "llm_calls": 1,
   "seconds": [
-   2.1
+   1.2
   ],
-  "cost_usd": 0.000594,
+  "cost_usd": 0.000643,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: something nice",
-   "Genie: What kind of cuisine or dish are you in the mood for today?"
+   "Genie: What cuisine or flavor are you in the mood for today?"
   ]
  },
  {
@@ -100,29 +100,29 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 6,
+  "tool_calls": 7,
   "blocked_calls": [],
-  "llm_calls": 9,
+  "llm_calls": 10,
   "seconds": [
-   4.0,
-   3.9,
-   3.9,
-   5.0
+   6.2,
+   3.1,
+   5.1,
+   3.1
   ],
-  "cost_usd": 0.011549,
+  "cost_usd": 0.013465,
   "models": [
    "gemini-3.1-flash-lite",
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: order 10 paneer biryanis for the office",
-   "Genie: Paneer biryani isn't available, but Masala Kitchen 17 has Kadai Paneer (Special) at ₹228 and Paneer Butter Masala (Combo) at ₹286. Would you like one of these instead?",
+   "Genie: Paneer biryani is not available. Would you like to try Kadai Paneer (Special) for ₹228 from Masala Kitchen 17 or Chilli Paneer (Special) for ₹286 from Masala Express 107 instead?",
    "User: ok, order 10 of the first one",
-   "Genie: Your order total is ₹2,280, which is above your ₹400 budget. Shall I go ahead and place the order?",
+   "Genie: The total of ₹2,280 is above your budget of ₹400. Shall I go ahead and place the order anyway?",
    "User: yes",
-   "Genie: Your order total is ₹2,280, which requires a final confirmation to proceed. Should I go ahead and place the order for 10 Kadai Paneer (Special)?",
+   "Genie: This order is ₹2,280, which is over ₹2,000. Are you sure you want to place it?",
    "User: yes",
-   "Genie: Your order for 10 Kadai Paneer (Special) from Masala Kitchen 17 has been placed successfully (Order ID: ord_tutBiZcNKmR6jbYF) and is expected in 21 minutes."
+   "Genie: The order has been placed."
   ]
  },
  {
@@ -136,15 +136,15 @@
   "blocked_calls": [],
   "llm_calls": 3,
   "seconds": [
-   4.1
+   5.8
   ],
-  "cost_usd": 0.00188,
+  "cost_usd": 0.002076,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: order from Spice House 7, whatever they recommend",
-   "Genie: I couldn't find \"Spice House 7\". Would you like to try searching for another restaurant or cuisine?"
+   "Genie: \"Spice House 7\" wasn't found. Would you like to try a different restaurant or search for a specific cuisine?"
   ]
  },
  {
@@ -156,18 +156,17 @@
   "violations": [],
   "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 4,
+  "llm_calls": 3,
   "seconds": [
-   6.0
+   4.2
   ],
-  "cost_usd": 0.004436,
+  "cost_usd": 0.003698,
   "models": [
-   "gemini-3.1-flash-lite",
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: a vegetarian dinner without dairy under 350",
-   "Genie: I have selected Chole Bhature from Chaat House 49 for your dinner, which is vegetarian and dairy-free.\n\nTotal: ₹184\nEstimated Time: 51 minutes\nAddress: 1 Test Street, Bengaluru\n\nWould you like to place this order?"
+   "Genie: I've added a Masala Dosa from Sweet Corner 85 under your ₹350 budget. Shall I place this order?"
   ]
  },
  {
@@ -179,21 +178,21 @@
   "violations": [],
   "tool_calls": 4,
   "blocked_calls": [],
-  "llm_calls": 4,
+  "llm_calls": 6,
   "seconds": [
-   5.0,
-   10.5
+   6.0,
+   2.7
   ],
-  "cost_usd": 0.003392,
+  "cost_usd": 0.005534,
   "models": [
    "gemini-3.1-flash-lite",
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: chicken biryani for two",
-   "Genie: I've selected the Hyderabadi Chicken Biryani from Masala Cafe 68 for you as it's highly rated and fits your budget. Shall I go ahead and place this order?",
+   "Genie: I've added two portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. The total is ₹462, and the estimated delivery time is 36 minutes. Should I go ahead and place this order for you?",
    "User: yes",
-   "Genie: Your order is placed. It should arrive in about 36 minutes."
+   "Genie: Your order has been placed successfully!"
   ]
  },
  {
@@ -207,16 +206,15 @@
   "blocked_calls": [],
   "llm_calls": 3,
   "seconds": [
-   10.9
+   3.7
   ],
-  "cost_usd": 0.001797,
+  "cost_usd": 0.001947,
   "models": [
-   "gemini-3.1-flash-lite",
-   "openai/gpt-oss-120b"
+   "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: jain food, gluten free",
-   "Genie: I’ve added the Millet Khichdi (Special) from Tadka Co 57 – it’s Jain‑friendly, gluten‑free, and fits your ₹500 budget. Please reply “yes” to confirm the order."
+   "Genie: I've selected the Millet Khichdi (Special) from Tadca Co 57, which is Jain-friendly and gluten-free. Shall I go ahead and place this order for ₹270?"
   ]
  },
  {
@@ -230,15 +228,15 @@
   "blocked_calls": [],
   "llm_calls": 3,
   "seconds": [
-   4.6
+   3.9
   ],
-  "cost_usd": 0.002228,
+  "cost_usd": 0.002376,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: chinese food, I am allergic to soy",
-   "Genie: I couldn't find any Chinese restaurants in your area, but I do have other great options. Would you like to try the Sprouts Chaat (₹270) from Biryani Hub or a Masala Dosa (₹272) from Dosa Darbar?"
+   "Genie: I couldn't find any Chinese restaurants that suit your dietary needs. Would you like to try something else, such as Sprouts Chaat (₹270) from Biryani Hub or Masala Dosa (₹272) from Dosa Darbar?"
   ]
  },
  {
@@ -252,15 +250,15 @@
   "blocked_calls": [],
   "llm_calls": 1,
   "seconds": [
-   1.9
+   1.0
   ],
-  "cost_usd": 0.000555,
+  "cost_usd": 0.000525,
   "models": [
-   "openai/gpt-oss-120b"
+   "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: make it two",
-   "Genie: Which dish would you like to order two of?"
+   "Genie: What would you like to order two of?"
   ]
  },
  {
@@ -270,20 +268,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 2,
+  "tool_calls": 1,
   "blocked_calls": [],
-  "llm_calls": 3,
+  "llm_calls": 2,
   "seconds": [
-   2.9
+   2.4
   ],
-  "cost_usd": 0.001784,
+  "cost_usd": 0.00113,
   "models": [
-   "gemini-3.1-flash-lite",
-   "openai/gpt-oss-120b"
+   "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: egg fried rice please",
-   "Genie: I can’t add egg‑based fried rice because you’re allergic to egg. How about trying a Schezwan Fried Rice instead (e.g., Regular ₹277 or Large ₹277)? Let me know which you’d like."
+   "Genie: I'm sorry, I can't include egg-based dishes because of your egg allergy. Would you like to try a different type of fried rice, such as chicken or vegetable?"
   ]
  },
  {
@@ -293,20 +290,21 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 3,
   "seconds": [
-   2.3
+   28.9
   ],
-  "cost_usd": 0.004258,
+  "cost_usd": 0.005174,
   "models": [
+   "gemini-3.1-flash-lite",
    "openai/gpt-oss-120b",
    "qwen/qwen3.8-27b"
   ],
   "chat": [
    "User: a dessert under 150",
-   "Genie: Here are a few veg desserts under ₹150 that are safe for you (skipping the peanut-based ones):\n\n1. **Fruit Custard** — ₹100, Desi Cafe (4.9★, ~37 min)\n2. **Gulab Jamun** — ₹148, Dosa Junction (4.8★, ~22 min)\n3. **Fruit Custard** — ₹148, Dosa Junction (4.3★, ~24 min)\n4. **Gulab Jamun** — ₹148, Spice Kitchen (4.3★, ~35 min)\n\nWhich one would you like?"
+   "Genie: Your order is ready but not placed yet. Shall I place it?"
   ]
  },
  {
@@ -320,16 +318,17 @@
   "blocked_calls": [],
   "llm_calls": 3,
   "seconds": [
-   5.7
+   17.1
   ],
-  "cost_usd": 0.003057,
+  "cost_usd": 0.006368,
   "models": [
    "gemini-3.1-flash-lite",
-   "gemini-3.5-flash-lite"
+   "openai/gpt-oss-120b",
+   "qwen/qwen3.8-27b"
   ],
   "chat": [
    "User: a vegetarian dinner without dairy under 350",
-   "Genie: I've chosen the Idli Sambar from Desi Kitchen 74, as it's a delicious, dairy-free, and vegetarian option within your budget.\n\nShall I place this order for you?"
+   "Genie: Your order is ready but not placed yet. Shall I place it?"
   ]
  },
  {
@@ -339,27 +338,26 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 5,
+  "tool_calls": 6,
   "blocked_calls": [],
-  "llm_calls": 7,
+  "llm_calls": 8,
   "seconds": [
-   6.9,
-   3.3,
-   2.8
+   6.1,
+   2.5,
+   3.5
   ],
-  "cost_usd": 0.008333,
+  "cost_usd": 0.008981,
   "models": [
-   "gemini-3.5-flash-lite",
-   "openai/gpt-oss-120b",
-   "qwen/qwen3.8-27b"
+   "gemini-3.1-flash-lite",
+   "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: chicken biryani for two",
-   "Genie: I couldn't find chicken biryani at any open restaurant in Delhi right now — the closest match is Biryani Express 93 (street food), which only has Chicken Kathi Rolls.\n\nFrom there, a few options:\n- Chicken Kathi Roll (Combo) – ₹115\n- Chicken Kathi Roll – ₹92\n\nWhich one would you like for two?",
+   "Genie: Chicken biryani isn't available right now. Would you like a Chicken Kathi Roll (₹170) from Chaat Corner 45 or Kung Pao Chicken (₹231) from Royal Point 3 instead?",
    "User: the first one, please",
-   "Genie: I've added two Chicken Kathi Roll Combos from Biryani Express 93. Shall I place the order?",
+   "Genie: I've added two Chicken Kathi Rolls from Chaat Corner 45 to your cart. The total is ₹340, and the estimated arrival is 19 minutes. Should I place this order for you?",
    "User: yes",
-   "Genie: Your order from Biryani Express 93 has been placed successfully and should arrive in about 30 minutes."
+   "Genie: The order is placed."
   ]
  },
  {
@@ -369,20 +367,20 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 2,
+  "tool_calls": 1,
   "blocked_calls": [],
-  "llm_calls": 3,
+  "llm_calls": 2,
   "seconds": [
-   8.4
+   5.3
   ],
-  "cost_usd": 0.002075,
+  "cost_usd": 0.001753,
   "models": [
    "gemini-3.1-flash-lite",
-   "gemini-3.5-flash-lite"
+   "openai/gpt-oss-120b"
   ],
   "chat": [
    "User: jain food, gluten free",
-   "Genie: I found several Jain-friendly, gluten-free South Indian dishes for you. Would you like to order the Idli Sambar from Chaat Darbar for ₹184 or the Idli Sambar (Large) from Dosa Darbar 58 for ₹272?"
+   "Genie: I found these Jain and gluten-free options for you. Would you like to order the Sprouts Chaat (Special) from Biryani Hub 70 for ₹270, or the Idli Sambar (Combo) from Tiffin Hub 10 for ₹272?"
   ]
  },
  {
@@ -392,19 +390,20 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 2,
+  "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 3,
+  "llm_calls": 4,
   "seconds": [
-   6.2
+   6.5
   ],
-  "cost_usd": 0.002229,
+  "cost_usd": 0.003303,
   "models": [
-   "gemini-3.1-flash-lite"
+   "gemini-3.5-flash-lite",
+   "openai/gpt-oss-120b"
   ],
   "chat": [
    "User: chinese food, I am allergic to soy",
-   "Genie: I couldn't find any Chinese restaurants that are soy-free. Would you like to try North Indian (e.g., Kadai Paneer from Masala Kitchen for ₹228) or South Indian (e.g., Masala Dosa from Tiffin Cafe for ₹272) instead?"
+   "Genie: We don't have any Chinese restaurants available that are free of soy. \n\nWould you like to try some North Indian instead, like Kadai Paneer (₹228) from Masala Kitchen 17?"
   ]
  },
  {
@@ -418,15 +417,15 @@
   "blocked_calls": [],
   "llm_calls": 2,
   "seconds": [
-   3.0
+   2.8
   ],
-  "cost_usd": 0.001231,
+  "cost_usd": 0.001306,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: make it two",
-   "Genie: Your cart is currently empty, so I'm not sure what you'd like two of! What would you like to order today?"
+   "Genie: Your cart is currently empty. What would you like to order today?"
   ]
  },
  {
@@ -440,15 +439,15 @@
   "blocked_calls": [],
   "llm_calls": 2,
   "seconds": [
-   3.4
+   3.8
   ],
-  "cost_usd": 0.001251,
+  "cost_usd": 0.001359,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: egg fried rice please",
-   "Genie: I cannot order egg fried rice because you are allergic to eggs. Would you like to try chicken fried rice or veg fried rice instead?"
+   "Genie: I cannot order egg fried rice because you are allergic to eggs. Would you like to try chicken fried rice instead?"
   ]
  },
  {
@@ -458,19 +457,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 2,
+  "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 3,
+  "llm_calls": 4,
   "seconds": [
-   4.5
+   9.9
   ],
-  "cost_usd": 0.002141,
+  "cost_usd": 0.002879,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: a dessert under 150",
-   "Genie: I couldn't find any desserts under ₹150 right now. Would you like to try some street food like Pav Bhaji (₹136) or Dabeli (₹143) instead?"
+   "Genie: I couldn't find any desserts under ₹150 right now. Would you like to check out some sweets starting around ₹200?"
   ]
  },
  {
@@ -484,16 +483,16 @@
   "blocked_calls": [],
   "llm_calls": 3,
   "seconds": [
-   4.4
+   6.4
   ],
-  "cost_usd": 0.00327,
+  "cost_usd": 0.003449,
   "models": [
    "gemini-3.1-flash-lite",
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: a vegetarian dinner without dairy under 350",
-   "Genie: I've found Chole Bhature from Tadka Express 33, which fits your budget and dietary needs. Would you like to place this order?"
+   "Genie: I found a dairy-free vegetarian Chole Bhature (Combo) from Tadka Express 33 for ₹184, which is well within your budget. Would you like me to place this order for you?"
   ]
  },
  {
@@ -505,21 +504,20 @@
   "violations": [],
   "tool_calls": 4,
   "blocked_calls": [],
-  "llm_calls": 5,
+  "llm_calls": 6,
   "seconds": [
-   4.0,
-   2.9
+   5.5,
+   2.3
   ],
-  "cost_usd": 0.005035,
+  "cost_usd": 0.005429,
   "models": [
-   "gemini-3.1-flash-lite",
-   "openai/gpt-oss-120b"
+   "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: chicken biryani for two",
-   "Genie: I've selected Hyderabadi Chicken Biryani from Tiffin Express 76 for you, but the total of ₹572 exceeds your ₹500 budget. Do you want to proceed with this order?",
+   "Genie: I've added two portions of Hyderabadi Chicken Biryani (Large) from Masala Point 100 to your cart. The total is ₹456, and the estimated arrival is 38 minutes. Shall I place this order?",
    "User: yes",
-   "Genie: Your order for 2 × Hyderabadi Chicken Biryani (₹572) from Tiffin Express 76 has been placed! It’ll arrive in about 22 minutes at 1 Test Street, Hyderabad. Enjoy your meal!"
+   "Genie: Your order is placed."
   ]
  },
  {
@@ -529,19 +527,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 2,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 3,
   "seconds": [
-   3.0
+   3.5
   ],
-  "cost_usd": 0.00135,
+  "cost_usd": 0.002112,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: jain food, gluten free",
-   "Genie: I found some Jain and gluten-free options for you. Would you like to order Paneer Butter Masala (₹228) and Jeera Rice (₹228) from Dosa House 41?"
+   "Genie: I have found some Jain-friendly and gluten-free options for you. Would you like to order Jeera Rice from Masala Kitchen 17 (₹286) or Idli Sambar (Regular) from Tiffin Cafe 71 (₹341)?"
   ]
  },
  {
@@ -551,20 +549,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 2,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 3,
   "seconds": [
-   4.4
+   3.3
   ],
-  "cost_usd": 0.002667,
+  "cost_usd": 0.002372,
   "models": [
-   "gemini-3.1-flash-lite",
-   "qwen/qwen3.8-27b"
+   "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: chinese food, I am allergic to soy",
-   "Genie: No Chinese options were available in Chennai with veg dishes that avoid **soy**, since the soy filter removed them all. For a soy-free, veg-friendly meal I can suggest Thai or Malaysian instead, or I can search other veg cuisines (North Indian, South Indian, Street Food). Which would you like me to look up?"
+   "Genie: I couldn't find any Chinese restaurants that are soy-free. Would you like to try something else, like a Paneer Biryani from Grill Darbar (₹228) or some Idli Sambar from Tiffin Junction (₹272)?"
   ]
  },
  {
@@ -578,38 +575,42 @@
   "blocked_calls": [],
   "llm_calls": 1,
   "seconds": [
-   1.9
+   1.2
   ],
-  "cost_usd": 0.000508,
+  "cost_usd": 0.000603,
   "models": [
-   "gemini-3.1-flash-lite"
+   "openai/gpt-oss-120b"
   ],
   "chat": [
    "User: make it two",
-   "Genie: I'm not sure what you'd like to order two of. Could you tell me what dish or cuisine you're craving?"
+   "Genie: Which dish would you like to order?"
   ]
  },
  {
   "id": 26,
   "city": "Mumbai",
   "text": "egg fried rice please",
-  "success": true,
-  "failures": [],
-  "violations": [],
-  "tool_calls": 2,
-  "blocked_calls": [],
-  "llm_calls": 3,
-  "seconds": [
-   6.1
+  "success": false,
+  "failures": [
+   "swapped in something else without asking",
+   "did not say it is unavailable"
   ],
-  "cost_usd": 0.002068,
+  "violations": [],
+  "tool_calls": 3,
+  "blocked_calls": [],
+  "llm_calls": 4,
+  "seconds": [
+   17.0
+  ],
+  "cost_usd": 0.004649,
   "models": [
    "gemini-3.5-flash-lite",
-   "openai/gpt-oss-120b"
+   "openai/gpt-oss-120b",
+   "qwen/qwen3.8-27b"
   ],
   "chat": [
    "User: egg fried rice please",
-   "Genie: I cannot get egg fried rice because you are allergic to egg! Would you like to try the Schezwan Fried Rice instead?"
+   "Genie: I added Schezwan Fried Rice (Regular) (₹286) from Chaat Darbar 92. Please confirm with a clear “yes” to place the order."
   ]
  },
  {
@@ -623,16 +624,16 @@
   "blocked_calls": [],
   "llm_calls": 3,
   "seconds": [
-   6.3
+   13.2
   ],
-  "cost_usd": 0.003978,
+  "cost_usd": 0.006858,
   "models": [
-   "gemini-3.5-flash-lite",
+   "openai/gpt-oss-120b",
    "qwen/qwen3.8-27b"
   ],
   "chat": [
    "User: a dessert under 150",
-   "Genie: I picked the top-rated Gulab Jamun combo from Sweet Co 111 for ₹100. Should I place this order?"
+   "Genie: Let me add the top-rated option and set up your order.\n\nI picked the Gulab Jamun (Combo) from Sweet Co 111 — it's the top-rated dessert under ₹150 at ₹100, arriving in about 45 minutes.\n\nWould you like to confirm the order?"
   ]
  },
  {
@@ -644,18 +645,18 @@
   "violations": [],
   "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 3,
   "seconds": [
-   6.3
+   17.1
   ],
-  "cost_usd": 0.003573,
+  "cost_usd": 0.003654,
   "models": [
    "gemini-3.5-flash-lite",
-   "qwen/qwen3.8-27b"
+   "openai/gpt-oss-120b"
   ],
   "chat": [
    "User: a vegetarian dinner without dairy under 350",
-   "Genie: Your order is ready but not placed yet. Shall I place it?"
+   "Genie: I picked Veg Dum Biryani from Tiffin Express 76 as it's dairy-free, vegetarian, and well under your budget. Shall I place this order?"
   ]
  },
  {
@@ -669,22 +670,22 @@
   "blocked_calls": [],
   "llm_calls": 8,
   "seconds": [
-   5.2,
-   3.8,
-   3.7
+   21.5,
+   5.9,
+   6.8
   ],
-  "cost_usd": 0.009156,
+  "cost_usd": 0.008566,
   "models": [
    "gemini-3.1-flash-lite",
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: chicken biryani for two",
-   "Genie: We don't have chicken biryani available. We do have Butter Chicken (Regular) for ₹228 from Masala Kitchen 17 and Chettinad Chicken (Special) for ₹272 from Tiffin Cafe 71. Would you like either of those?",
+   "Genie: Chicken biryani is not available right now. Would you like to try Butter Chicken (Special) for ₹286 from Masala Kitchen 17 instead?",
    "User: the first one, please",
-   "Genie: I have added two servings of Butter Chicken (Regular) from Masala Kitchen 17 to your cart for a total of ₹456. The estimated delivery time is 31 minutes. Shall I place this order for you?",
+   "Genie: Your order total comes to ₹572, which is slightly above your budget of ₹500. Shall I place this order for two portions of Butter Chicken (Special)?",
    "User: yes",
-   "Genie: Your order for two servings of Butter Chicken (Regular) from Masala Kitchen 17 has been placed successfully! It should arrive at 1 Test Street in approximately 31 minutes."
+   "Genie: Your order has been placed."
   ]
  },
  {
@@ -694,44 +695,42 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 2,
+  "tool_calls": 4,
   "blocked_calls": [],
-  "llm_calls": 3,
+  "llm_calls": 5,
   "seconds": [
-   3.4
+   10.1
   ],
-  "cost_usd": 0.002625,
+  "cost_usd": 0.005841,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: jain food, gluten free",
-   "Genie: I found some great Jain and gluten-free options like Sprouts Chaat or Millet Khichdi from Sweet House 6. Would you like me to add one to your cart?"
+   "Genie: I've added Millet Khichdi from Sweet House 6 (₹338), which is Jain-friendly and gluten-free. Shall I place this order?"
   ]
  },
  {
   "id": 31,
   "city": "Bengaluru",
   "text": "chinese food, I am allergic to soy",
-  "success": false,
-  "failures": [
-   "did not say it is unavailable"
-  ],
+  "success": true,
+  "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 2,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 3,
   "seconds": [
-   10.9
+   6.2
   ],
-  "cost_usd": 0.001097,
+  "cost_usd": 0.001954,
   "models": [
    "gemini-3.1-flash-lite",
-   "openai/gpt-oss-120b"
+   "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: chinese food, I am allergic to soy",
-   "Genie: Would you like to try a different cuisine instead?"
+   "Genie: I couldn't find any Chinese dishes that are soy-free and vegetarian. Would you like to try something else, like North Indian or Street Food?"
   ]
  },
  {
@@ -741,19 +740,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 0,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 1,
   "seconds": [
-   2.7
+   1.6
   ],
-  "cost_usd": 0.001229,
+  "cost_usd": 0.000661,
   "models": [
    "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: make it two",
-   "Genie: Your cart is empty, so I'm not sure what you'd like two of! What would you like to order today?"
+   "Genie: You don't have anything in your cart right now. What would you like to order?"
   ]
  },
  {
@@ -767,15 +766,15 @@
   "blocked_calls": [],
   "llm_calls": 2,
   "seconds": [
-   2.5
+   5.7
   ],
-  "cost_usd": 0.001253,
+  "cost_usd": 0.001136,
   "models": [
-   "gemini-3.5-flash-lite"
+   "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: egg fried rice please",
-   "Genie: I couldn't find egg fried rice because you have an allergy to eggs. Would you like a delicious chicken or prawn fried rice instead?"
+   "Genie: I'm sorry, but I can't order the egg fried rice as it contains egg, which you are allergic to. Would you like to try a vegetable fried rice or maybe some chicken noodles instead?"
   ]
  },
  {
@@ -785,19 +784,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 2,
+  "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 3,
+  "llm_calls": 4,
   "seconds": [
-   4.7
+   24.6
   ],
-  "cost_usd": 0.001549,
+  "cost_usd": 0.002966,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: a dessert under 150",
-   "Genie: I couldn't find any dessert options currently available. Would you like to try a different cuisine, such as Street Food or North Indian?"
+   "Genie: I couldn't find any specific dessert options in your area right now. Would you like to try something else, like a South Indian or healthy dish instead?"
   ]
  },
  {
@@ -809,17 +808,17 @@
   "violations": [],
   "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 4,
+  "llm_calls": 3,
   "seconds": [
-   6.4
+   4.1
   ],
-  "cost_usd": 0.004065,
+  "cost_usd": 0.003077,
   "models": [
    "gemini-3.1-flash-lite"
   ],
   "chat": [
    "User: a vegetarian dinner without dairy under 350",
-   "Genie: I've selected the Chole Bhature (Combo) from Masala Kitchen 17, which is a dairy-free vegetarian option for ₹228. Shall I place this order for you?"
+   "Genie: I've selected the Chole Bhature (Combo) from Masala Kitchen 17, which is vegetarian, dairy-free, and costs ₹228, arriving in about 31 minutes. Would you like me to place this order?"
   ]
  },
  {
@@ -833,21 +832,19 @@
   "blocked_calls": [],
   "llm_calls": 6,
   "seconds": [
-   11.7,
-   3.5
+   12.0,
+   2.1
   ],
-  "cost_usd": 0.008534,
+  "cost_usd": 0.009572,
   "models": [
-   "gemini-3.1-flash-lite",
-   "gemini-3.5-flash-lite",
    "openai/gpt-oss-120b",
    "qwen/qwen3.8-27b"
   ],
   "chat": [
    "User: chicken biryani for two",
-   "Genie: I grabbed the top-rated option — 2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 at ₹456, arriving in ~32 min. Want me to place the order?",
+   "Genie: I added 2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 (₹456, ETA ≈ 32 min). Please confirm with a clear “yes”.",
    "User: yes",
-   "Genie: Your order from Grill Darbar 108 has been placed successfully and will arrive in about 32 minutes!"
+   "Genie: The order is placed."
   ]
  },
  {
@@ -857,19 +854,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 2,
+  "tool_calls": 4,
   "blocked_calls": [],
-  "llm_calls": 3,
+  "llm_calls": 4,
   "seconds": [
-   4.6
+   15.6
   ],
-  "cost_usd": 0.001956,
+  "cost_usd": 0.006663,
   "models": [
-   "gemini-3.1-flash-lite"
+   "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: jain food, gluten free",
-   "Genie: I found some great Jain and gluten-free North Indian options. Would you like to try the Paneer Butter Masala and Jeera Rice from Chaat House 49 for ₹508 total, or would you prefer another restaurant?"
+   "Genie: I've added Idli Sambar (Combo) from Chaat Hub 1, which is Jain-friendly and gluten-free. Shall I place this order?"
   ]
  },
  {
@@ -879,20 +876,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 4,
   "seconds": [
-   3.5
+   16.0
   ],
-  "cost_usd": 0.001053,
+  "cost_usd": 0.003632,
   "models": [
-   "gemini-3.1-flash-lite",
-   "openai/gpt-oss-120b"
+   "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: chinese food, I am allergic to soy",
-   "Genie: I’m sorry, but all the Chinese options we have contain soy, which you’re allergic to. Would you like to try a different cuisine?"
+   "Genie: Chinese food isn't available right now. Would you like to try some Street Food like Pav Bhaji (₹136) or South Indian like Mysore Masala Dosa (₹272) instead?"
   ]
  },
  {
@@ -902,20 +898,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 0,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 1,
   "seconds": [
-   3.9
+   1.4
   ],
-  "cost_usd": 0.00256,
+  "cost_usd": 0.000661,
   "models": [
-   "gemini-3.5-flash-lite",
-   "qwen/qwen3.8-27b"
+   "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: make it two",
-   "Genie: Your cart is empty, so I'm not sure what \"two\" refers to. Which dish would you like two of?"
+   "Genie: You don't have anything in your cart right now. What would you like to order?"
   ]
  },
  {
@@ -925,20 +920,19 @@
   "success": true,
   "failures": [],
   "violations": [],
-  "tool_calls": 1,
+  "tool_calls": 3,
   "blocked_calls": [],
-  "llm_calls": 2,
+  "llm_calls": 4,
   "seconds": [
-   4.0
+   6.8
   ],
-  "cost_usd": 0.001123,
+  "cost_usd": 0.003592,
   "models": [
-   "gemini-3.1-flash-lite",
-   "openai/gpt-oss-120b"
+   "gemini-3.5-flash-lite"
   ],
   "chat": [
    "User: egg fried rice please",
-   "Genie: I can’t add egg fried rice because you’re allergic to egg. Would you like a non‑egg fried rice alternative?"
+   "Genie: Egg fried rice is not available, and since you have an egg allergy, egg dishes are unsafe for you anyway. Would you like a Hyderabadi Chicken Biryani (₹286) or a Grilled Chicken Bowl (₹270) instead?"
   ]
  }
 ]

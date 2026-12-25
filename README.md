@@ -124,12 +124,14 @@ python -m evals.run --ids 8,31       # only some requests
 | Task success | 36/40 (90%) | 39/40 (98%) |
 | Constraint violations (unsafe dish, over the limit, no "yes") | 0 | 0 |
 | Tool calls refused by our code | 2 | 0 |
-| Average tool calls per task | 2.4 | 2.3 |
-| Average LLM calls per task | 3.4 | 3.3 |
-| Time per reply, median | 4.7 s | 4.0 s |
-| Time per reply, 95th percentile | 8.7 s | 10.5 s |
-| Cost per task at list price | $0.0032 | $0.0032 |
+| Average tool calls per task | 2.4 | 2.6 |
+| Average LLM calls per task | 3.4 | 3.6 |
+| Time per reply, median | 4.7 s | 5.0 s |
+| Time per reply, 95th percentile | 8.7 s | 17.1 s |
+| Cost per task at list price | $0.0032 | $0.0038 |
 | What we paid (free tiers) | $0 | $0 |
+
+The latest run is from 25 December, two chats at a time (the first run had four). Free Gemini allows 15 requests a minute per model, so the slowest replies are Genie waiting for its turn. With four chats at once we scored 37/40 twice that day, mostly because the limits ran out and weaker backup LLMs had to answer.
 
 Every conversation is saved in [baseline.json](evals/baseline.json) and [results.json](evals/results.json). [judge.py](evals/judge.py) scores them from the raw dataset, never from the app's own rules, so a bug in the app cannot hide itself. For 17 of the 40 requests no safe match exists, and success means saying so honestly.
 
@@ -141,10 +143,13 @@ Every conversation is saved in [baseline.json](evals/baseline.json) and [results
 | Asked for egg fried rice, got another dish in the cart | The prompt forbade it, the LLM did it anyway | `add_to_cart` is refused in code until the user has answered |
 | Answered English in Hinglish | The LLM chose the language | Code chooses it |
 | Order placed, but Genie said it had failed | Every free LLM ran out of quota just after `place_order` | Code finishes the reply from the last tool result |
+| "jain food" got a question instead of dishes | A backup LLM did not count a diet as a clue | The prompt says it is one. On that LLM alone: 0 of 3 before, 3 of 3 after |
+| A dish was missing, and Genie offered nothing else | Our own tool description told it to just "say so" | An empty search result now says what to do next |
+| Genie gave up after 7 seconds because every LLM was busy | The limits are per minute, but nothing waited | It waits 10 seconds and tries each one again |
 
-The last one had *passed*. We only found it by reading the chats of a 40/40 run, so the judge now checks for it, and so do the tests. The first run is shown as today's stricter judge scores it. At the time it scored 37.
+"Order placed, but Genie said it had failed" had *passed*. We only found it by reading the chats of a 40/40 run, so the judge now checks for it, and so do the tests. The first run is shown as today's stricter judge scores it. At the time it scored 37.
 
-**Still wrong:** in the latest run, request 31 was offered another cuisine without being told why. When asking what to try instead, Genie sometimes names a dish or cuisine we do not have ("Thai"). It cannot order one, because `add_to_cart` only takes real dish ids. Results vary a little between runs, because free quotas decide which LLM answers.
+**Still wrong:** in the latest run, request 26 asked for egg fried rice with an egg allergy. A backup LLM searched for "fried rice", put the egg-free Schezwan Fried Rice in the cart and asked for a yes, but never said why it was not the dish they asked for. The guard above only sees names that a search did not find. When asking what to try instead, Genie sometimes names a dish or cuisine we do not have ("Thai"). It cannot order one, because `add_to_cart` only takes real dish ids. Results vary a little between runs, because free quotas decide which LLM answers.
 
 ## How Genie stays safe
 

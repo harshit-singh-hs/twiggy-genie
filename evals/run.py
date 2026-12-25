@@ -122,7 +122,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--ids", help="comma-separated intent ids, default all")
-    parser.add_argument("--workers", type=int, default=4)
+    # Free Gemini allows 15 requests a minute per model. More than two chats at once run into that.
+    parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--out", type=Path, default=RESULTS)
     args = parser.parse_args()
 
