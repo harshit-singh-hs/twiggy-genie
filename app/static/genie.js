@@ -10,9 +10,12 @@ let formMode = "login"; // login, signup or profile
 let page = new AbortController(); // stops the live orders when the chat is redrawn or the user logs out
 
 async function api(method, path, body) {
-  const headers = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch("/api" + path, { method, headers, body: body && JSON.stringify(body) });
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  if (body && !(body instanceof FormData)) { // a recording is sent as a form, everything else as JSON
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(body);
+  }
+  const response = await fetch("/api" + path, { method, headers, body });
   const data = response.status === 204 ? null : await response.json();
   if (response.ok) return data;
   if (response.status === 401 && token) logout();
@@ -243,31 +246,50 @@ function addPreview({ cart, delivery_address, needs_second_confirmation }) {
   card.append(actions);
 }
 
-async function send(text) {
+// ready, recording or waiting. Only one message can be on its way at a time.
+function setMode(mode) {
+  const recording = mode === "recording";
+  $("send").disabled = mode !== "ready";
+  $("speak").disabled = mode === "waiting";
+  $("speak").textContent = recording ? "Done" : "Speak";
+  $("speak").classList.toggle("recording", recording);
+  $("chat-input").placeholder = recording ? "Listening. Press Done when you finish." : HINT;
+}
+
+async function send(text, spoken = false) {
   if (!text.trim() || $("send").disabled) return;
+  speechSynthesis.cancel();
   document.querySelectorAll(".actions").forEach((old) => old.remove()); // only the newest preview has buttons
-  $("send").disabled = true;
+  setMode("waiting");
   $("chat-input").value = "";
   add("user", text);
   const thinking = add("genie thinking", "Thinking…");
   const traces = {};
   let bubble = null;
+  let reply = ""; // what to read out if the user spoke
+  let total = "";
 
   const handle = (event) => {
     if (event.type === "text") {
       bubble ??= add("genie");
       bubble.textContent += event.text;
+      reply += event.text;
     } else if (event.type === "tool") {
       bubble = null; // text after a tool call starts a new bubble
+      reply += " ";
       traces[event.id] = addTrace(event);
     } else if (event.type === "tool_result") {
       traces[event.id].classList.add(event.ok ? "ok" : "blocked");
       traces[event.id].firstChild.textContent = `${TOOL_NAMES[event.name] ?? event.name}: ${event.summary}`;
-      if (event.name === "preview_order" && event.ok) addPreview(event.data);
+      if (event.name === "preview_order" && event.ok) {
+        addPreview(event.data);
+        total = `The total is ${event.data.cart.total} rupees. `;
+      }
       if (event.name === "place_order" && event.data?.order) followOrder(event.data.order.id);
       refreshCart();
     } else if (event.type === "error") {
       add("genie error", event.message);
+      reply += event.message;
     }
     $("messages").append(thinking); // keep it at the bottom
     thinking.scrollIntoView({ block: "end" });
@@ -281,12 +303,73 @@ async function send(text) {
     });
     if (response.status === 401) return logout();
     await readLines(response, (line) => handle(JSON.parse(line)));
+    if (spoken) speak(total + reply);
   } catch {
     add("genie error", "The connection dropped. Please try again.");
   } finally {
     thinking.remove();
-    $("send").disabled = false;
-    $("chat-input").focus();
+    setMode("ready");
+    if (!spoken) $("chat-input").focus(); // on a phone this opens the keyboard
+  }
+}
+
+// ---- voice ----
+
+const HINT = $("chat-input").placeholder;
+let recorder = null;
+
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN"; // Hindi script needs a Hindi voice
+  speechSynthesis.speak(speech);
+}
+
+// Checked in code, because an AI sometimes "hears" words in a silent recording.
+async function isSilent(sound) {
+  const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await sound.arrayBuffer());
+  return !audio.getChannelData(0).some((level) => Math.abs(level) > 0.01);
+}
+
+// Records until the user presses the button again, for 30 seconds at most.
+async function record() {
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const parts = [];
+  const tape = new MediaRecorder(mic);
+  const stopped = new Promise((resolve) => (tape.onstop = resolve));
+  tape.ondataavailable = (event) => parts.push(event.data);
+  AbortSignal.any([page.signal, AbortSignal.timeout(30000)]).onabort = () => {
+    if (tape.state === "recording") tape.stop();
+  };
+  tape.start();
+  recorder = tape;
+  setMode("recording");
+  await stopped;
+  recorder = null;
+  setMode("waiting");
+  mic.getTracks().forEach((track) => track.stop()); // turns the browser's recording sign off
+  return new Blob(parts, { type: tape.mimeType });
+}
+
+async function talk() {
+  if (recorder) return recorder.stop(); // the second press
+  const { signal } = page;
+  speechSynthesis.cancel(); // or it would record Genie's own voice
+  setMode("waiting");
+  try {
+    const sound = await record();
+    if (signal.aborted) return; // the user logged out or started a new chat
+    if (await isSilent(sound)) throw new Error("I did not hear anything. Is your microphone on?");
+    const form = new FormData();
+    form.append("audio", sound, "voice");
+    const { text } = await api("POST", "/genie/listen", form);
+    if (signal.aborted) return;
+    setMode("ready");
+    await send(text, true);
+  } catch (error) {
+    const blocked = error.name === "NotAllowedError";
+    add("genie error", blocked ? "Please allow the microphone in your browser, or type instead." : error.message);
+  } finally {
+    setMode("ready");
   }
 }
 
@@ -306,6 +389,7 @@ $("chat-form").onsubmit = (event) => {
   event.preventDefault();
   send($("chat-input").value);
 };
+$("speak").onclick = talk;
 document.querySelectorAll("[data-demo]").forEach((button) => {
   button.onclick = async () => {
     token = (await api("POST", "/auth/login", { email: button.dataset.demo, password: "twiggy-demo-123" })).token;

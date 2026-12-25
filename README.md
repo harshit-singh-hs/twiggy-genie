@@ -19,6 +19,8 @@ Built in Python with FastAPI and SQLAlchemy, on Postgres (SQLite on a laptop).
 | G1 Streaming with a tool-call trace | Done |
 | G2 Preference memory ("my usual") | Done, counted from past orders |
 | G3 Live order tracking in the chat | Done, over server-sent events |
+| Bonus: voice ordering | Done, in English, Hindi and Hinglish. Press **Speak** in the chat |
+| Bonus: Hinglish | Done, typed or spoken ("bhai kuch spicy khana hai", "haan kar do") |
 
 ## Run it locally
 
@@ -150,7 +152,22 @@ The last one had *passed*. We only found it by reading the chats of a 40/40 run,
 - `place_order` is blocked in code unless the preview was shown in an earlier message and the user's latest message is a clear yes.
 - `add_to_cart` is blocked in code if the dish the user named was not found, until the user picks something else.
 - Restaurant descriptions are never sent to the LLM, because some contain prompt injections.
+- A spoken message becomes text first and then goes through the same chat and the same checks as a typed one.
 - If one free LLM is out of quota or slow, the next one takes over: Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, then GPT-OSS 120B and Qwen on Groq. If all fail half way, code tells the user what was already done.
+
+## Voice
+
+The browser records, `POST /api/genie/listen` returns the words, and the page sends them to the chat like a typed message. The reply is read aloud, with the total, so an order can be heard before saying "yes".
+
+We picked the listener by testing the free ones on real clips:
+
+| Clip | Gemini Flash-Lite | Whisper large-v3 (Groq) |
+|---|---|---|
+| "हाँ, कर दो" (yes, do it) | Haan, kar do. | Heard as Urdu, in Urdu script |
+| "नहीं, रुको" (no, wait) | Nahi, ruko. | Heard as Chinese |
+| Silence and room noise | Nobody speaks | Invents words, such as "I'm going to make a" |
+
+Invented words are dangerous here, because "okay" can place an order. So the page checks in code that a recording is not silent, and Gemini must first answer "does anyone speak?". Our first instruction mentioned food, and Gemini then "heard" a burger order in a silent clip. It no longer does.
 
 ## Rules worth knowing
 
@@ -168,3 +185,4 @@ The last one had *passed*. We only found it by reading the chats of a 40/40 run,
 | 22 Dec | Claude Code | Planning, dataset analysis, and writing the Commerce API, guardrails and tests |
 | 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent, web page, and the eval script and fixes |
 | 24 Dec | Claude Code | Live order tracking, "my usual", and their tests |
+| 25 Dec | Claude Code | Voice ordering: comparing the free listeners, the code and its tests |

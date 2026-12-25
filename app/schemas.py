@@ -253,3 +253,7 @@ class ChatIn(BaseModel):
 class ChatLine(BaseModel):
     role: Literal["user", "assistant"]
     text: str
+
+
+class HeardOut(BaseModel):
+    text: str
