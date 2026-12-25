@@ -62,11 +62,15 @@ HINGLISH = re.compile(
 
 YES = re.compile(
     r"\b(yes|yeah|yep|yup|sure|ok|okay|confirm|confirmed|go ahead|place it|place the order|order it|do it"
-    r"|haan|han|haa|ji|theek hai|thik hai|kar do|kardo|mangwa do)\b",
+    r"|haan|han|haa|ji|theek hai|thik hai|kar do|kardo|mangwa do)\b"
+    # Hindi script needs its own word edges, or "कहाँ" (where) would count as "हाँ" (yes).
+    r"|(?<!\S)(हाँ|हां|ठीक है|कर दो|मंगवा दो|ओके)(?![\u0900-\u0963])",
     re.IGNORECASE,
 )
 NOT_YES = re.compile(
-    r"\b(no|not|don'?t|wait|stop|cancel|change|instead|but|nahi|nahin|mat|ruko|lekin)\b|\?", re.IGNORECASE
+    r"\b(no|not|don'?t|wait|stop|cancel|change|instead|but|nahi|nahin|mat|ruko|lekin|radd|badal|badlo|hata|hatao)\b"
+    r"|नहीं|नही|मत|रुक|लेकिन|रद्द|कैंसल|बदल|हटा|\?",
+    re.IGNORECASE,
 )
 
 

@@ -186,6 +186,8 @@ def test_chats_are_private_and_can_be_cleared(genie, make_user, client):
 @pytest.mark.parametrize("text, expected", [
     ("yes", True), ("Haan, kar do", True), ("ok go ahead", True), ("yes?", False), ("don't order it", False),
     ("nahi", False), ("something spicy", False), ("find me the cheapest dosa in town and order it", False),
+    ("हाँ, कर दो", True), ("ठीक है।", True), ("कहाँ है", False), ("नहीं ok", False),
+    ("रद्द कर दो", False), ("radd kar do", False),
 ])  # fmt: skip
 def test_said_yes(text, expected):
     assert said_yes(text) == expected
