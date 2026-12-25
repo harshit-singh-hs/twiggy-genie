@@ -75,7 +75,7 @@ The MCP server cannot see the conversation, so another assistant could still cal
 
 ### How Genie decides to ask or act
 
-The rule is in the prompt: if the user gave at least one real clue (a dish, cuisine, taste, price, time or restaurant), act and use sensible defaults for the rest. With no clue at all, ask exactly one short question. Diet, allergies, city and budget are never asked, because the profile has them.
+The rule is in the prompt: if the user gave at least one real clue (a dish, cuisine, taste, diet, price, time or restaurant), act and use sensible defaults for the rest. With no clue at all, ask exactly one short question. Diet, allergies, city and budget are never asked, because the profile has them.
 
 Acting is safe because nothing is bought without a yes. One case is not left to the LLM: if the user named a dish that was not found, `add_to_cart` is blocked until they pick another. The [evals](README.md#evals) showed an LLM swapping dishes even though the prompt forbade it.
 
@@ -186,8 +186,9 @@ Order items copy the name and price, so old orders stay correct when a menu chan
 ## When something fails
 
 - **An LLM is slow, down or out of quota:** the next one takes over in the same turn. The failed one is skipped for 30 seconds.
-- **All of them fail before anything changed:** the user is told, and can send the message again.
-- **All of them fail after a tool changed something:** code writes the reply from the last tool result. Otherwise an order could be placed and the user told it had failed, which happened in one of our test runs.
+- **All of them fail:** Genie waits 10 seconds and tries each once more, because free limits are per minute.
+- **They fail again, and nothing changed yet:** the user is told, and can send the message again.
+- **They fail again after a tool changed something:** code writes the reply from the last tool result. Otherwise an order could be placed and the user told it had failed, which happened in one of our test runs.
 - **The browser disconnects in the middle of a reply:** Genie still finishes and saves the chat. A live order reconnects by itself.
 - **Neon goes to sleep:** it wakes on the next request, and dead connections are replaced first (`pool_pre_ping`).
 

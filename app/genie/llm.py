@@ -1,5 +1,6 @@
 """Talks to the free LLMs. If one is out of quota or down, the next one takes over."""
 
+import asyncio
 import logging
 import time
 from collections.abc import Callable
@@ -26,6 +27,8 @@ MODELS = [
 TIMEOUT = 8
 # A model that failed is skipped for this many seconds. Limits are per minute, so it soon recovers.
 REST = 30
+# If every model fails, wait this many seconds and try them all once more.
+SECOND_ROUND = 10
 _resting_until: dict[int, float] = {}
 
 # Google's documented placeholder for a tool call that another model made.
@@ -104,14 +107,16 @@ async def ask(messages: list[dict], tools: list[dict], on_text: Callable[[str], 
         on_text(piece)
 
     choices = [*range(start, len(MODELS)), *range(start)]
-    awake = [i for i in choices if _resting_until.get(i, 0) <= time.monotonic()]
-    for index in awake or choices:
-        try:
-            return await _stream(index, messages, tools, show)
-        except APIError as error:
-            log.warning("%s failed: %s", MODELS[index][1], str(error)[:200])
-            if not isinstance(error, BadRequestError):  # a bad request is about this chat, not the model
-                _resting_until[index] = time.monotonic() + REST
-            if shown:  # the user already saw half an answer, so do not start a second one
-                break
+    for wait in (0, SECOND_ROUND):
+        await asyncio.sleep(wait)
+        awake = [i for i in choices if _resting_until.get(i, 0) <= time.monotonic()]
+        for index in awake or choices:
+            try:
+                return await _stream(index, messages, tools, show)
+            except APIError as error:
+                log.warning("%s failed: %s", MODELS[index][1], str(error)[:200])
+                if not isinstance(error, BadRequestError):  # a bad request is about this chat, not the model
+                    _resting_until[index] = time.monotonic() + REST
+                if shown:  # the user already saw half an answer, so do not start a second one
+                    raise LLMUnavailable from error
     raise LLMUnavailable
