@@ -1,5 +1,5 @@
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -7,7 +7,7 @@ from app.db import SessionLocal
 from app.models import Confirmation, Order, utcnow
 from app.routes import shop
 from app.seed import load
-from app.services import simulator
+from app.services import orders, simulator
 
 RESTAURANTS = {r["id"]: r for r in load("restaurants")}
 DISHES = load("dishes")
@@ -220,10 +220,12 @@ def test_live_stream_sends_every_status_once_and_then_ends(make_user, monkeypatc
     monkeypatch.setattr(shop, "LIVE_CHECK_SECONDS", 0.02)
     user = make_user()
     user.add("D0001")
-    order_id = place(user, preview(user)["confirmation_id"])["order"]["id"]
-    monkeypatch.setattr(simulator, "STAGES", [(name, i * 0.3) for i, (name, _) in enumerate(simulator.STAGES)])
-    seen = live_statuses(user, order_id)
-    assert seen == [name for name, _ in simulator.STAGES][-len(seen):] and len(seen) >= 3
+    order = place(user, preview(user)["confirmation_id"])["order"]
+    # A fake clock, so a slow database cannot skip a status. Each status is read twice but sent once.
+    placed_at = datetime.fromisoformat(order["placed_at"])
+    clock = iter([placed_at + timedelta(seconds=s) for _, s in simulator.STAGES for _ in range(2)])
+    monkeypatch.setattr(orders, "utcnow", lambda: next(clock))
+    assert live_statuses(user, order["id"]) == [name for name, _ in simulator.STAGES]
 
 
 def test_live_stream_ends_when_the_order_is_cancelled(make_user, db, monkeypatch):

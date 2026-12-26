@@ -191,3 +191,4 @@ Invented words are dangerous here, because "okay" can place an order. So the pag
 | 23 Dec | Claude Code | Neon and Vercel setup, parallel-request tests, MCP server, Genie agent, web page, and the eval script and fixes |
 | 24 Dec | Claude Code | Live order tracking, "my usual", and their tests |
 | 25 Dec | Claude Code | Voice ordering: comparing the free listeners, the code and its tests. ARCHITECTURE.md |
+| 26 Dec | Claude Code | Final checks on the live site and on Postgres, and a fix for a test that failed on a slow network |
